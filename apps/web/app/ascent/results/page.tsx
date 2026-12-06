@@ -7,6 +7,12 @@ export const metadata = createPageMetadata({
   description:
     "Final standings from Ascent 2026 Round 2, the team implementation round held on 6 December 2026. Lynx finished first at 164.05 ms, and five teams go through to the codebase finale.",
   path: "/ascent/results",
+  image: {
+    url: "/ascent/og-results.png",
+    width: 1200,
+    height: 630,
+    alt: "AMS Ascent '26 Round 2: team implementation results",
+  },
 });
 
 export default function AscentResultsPage() {
