@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/access",
     "/gallery",
     "/team",
+    "/team/tilak-jain",
     "/faq",
     "/updates",
     "/blog",

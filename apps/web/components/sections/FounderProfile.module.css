@@ -1,0 +1,12 @@
+.page { background: var(--shell-canvas); color: var(--shell-ink); padding-bottom: clamp(48px, 6vw, 80px); overflow-wrap: anywhere; }
+.header { padding-block: var(--shell-space-intro) 40px; }
+.kicker { color: var(--shell-muted); font-size: .875rem; line-height: 1.6; }
+.header .kicker { margin-top: 24px; }
+.title { margin-top: 12px; font-size: var(--shell-text-page); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; }
+.body { color: var(--shell-muted); font-size: var(--shell-text-body); line-height: 1.7; margin-top: 16px; }
+.header .body { margin-top: 20px; }
+.section { border-top: 1px solid var(--shell-border); padding-block: 32px; }
+.heading { font-size: var(--shell-text-section); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; }
+.post { margin-top: 24px; }
+.post .body { margin-top: 8px; }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
-import { TEAM, TEAM_STORY } from "@/content/team";
+import { TEAM, TEAM_STORY, FOUNDER_PROFILE } from "@/content/team";
 import neutral from "@/components/ui/Neutral.module.css";
 import styles from "./Team.module.css";
 
@@ -20,6 +20,7 @@ export function TeamFounder() {
             <p className={`${styles.body} ${styles.founderBio}`}>{founder.bio}</p>
             <p className={`${styles.body} ${styles.founderContext}`}>{TEAM_STORY.founderContext}</p>
             <div className={styles.founderLinks}>
+              {founder.pagePath && <Link href={founder.pagePath} className={`${neutral.textLink} ${styles.link}`}>{FOUNDER_PROFILE.profileLabel}<span aria-hidden="true"> →</span></Link>}
               <Link href={TEAM_STORY.founderEssay.href} className={`${neutral.textLink} ${styles.link}`}>{TEAM_STORY.founderEssay.label}<span aria-hidden="true"> →</span></Link>
               {founder.profile && <a href={founder.profile.href} className={`${neutral.textLink} ${styles.link}`}>{founder.profile.label}<span aria-hidden="true"> ↗</span></a>}
             </div>

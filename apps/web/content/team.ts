@@ -6,6 +6,7 @@ export interface TeamMember {
   bio?: string;
   profile?: { label: string; href: string };
   image?: { src: string; alt: string };
+  pagePath?: string;
 }
 
 export const TEAM_PAGE = {
@@ -26,13 +27,14 @@ export const TEAM_PAGE = {
 export const TEAM: TeamMember[] = [
   {
     id: "tilak-jain",
+    pagePath: "/team/tilak-jain",
     name: "Tilak Jain",
     role: "Founder",
     affiliation: "University of Mumbai",
     bio: "Tilak founded AMS and organizes its national contests in quantitative reasoning and systems engineering.",
     profile: {
       label: "Tilak on LinkedIn",
-      href: "https://www.linkedin.com/in/tilak-jain-521913328/",
+      href: "https://www.linkedin.com/in/tilak-jain/",
     },
   },
   {
@@ -118,4 +120,39 @@ export const TEAM_STORY = {
   founderEssay: { label: "Read why AMS runs competitions", href: "/blog/welcome-to-ams" },
   teamTitle: "Our team",
   teamBody: "Working across problem design, software development, partnerships, and community.",
+} as const;
+
+/** Public facts: team roster and founder essay. Structure follows sales/foundations.md
+ * and AMS_ACCESS_AUDIENCE_PERSPECTIVE.md: relevance, evidence, useful next step. */
+export const FOUNDER_PROFILE = {
+  title: "Tilak Jain · Founder",
+  description: "Tilak Jain is the founder of AMS (Algorithms & Mathematics Society), organizing national competitions in quantitative reasoning and systems engineering.",
+  backLabel: "Meet the AMS team",
+  profileLabel: "About Tilak Jain",
+  role: "Founder · Algorithms & Mathematics Society",
+  paragraphs: [
+    "Tilak Jain is the founder of AMS (Algorithms & Mathematics Society). He organizes national competitions that give students a place to demonstrate quantitative reasoning and systems engineering skills through demanding problems.",
+    "His work at AMS brings together competitors, problem setters, engineers, and industry partners around that shared technical work. He is affiliated with the University of Mumbai.",
+  ],
+  workTitle: "What AMS makes possible",
+  workBody: "AMS connects opportunities to compete with tools for running and reviewing technical assessments.",
+  work: [
+    { name: "Derive", detail: "For students interested in quantitative finance: problems in probability, markets, and mathematical reasoning, with opportunities to discuss the work with peers and partner firms.", href: "/derive" },
+    { name: "Ascent", detail: "For systems programmers: C++ problems that ask whether an implementation is correct and how profiling, debugging, and optimization affect its performance.", href: "/ascent" },
+    { name: "Access", detail: "For assessment teams: a workflow to prepare coding rounds, let candidates work in a desktop application, and review submission results.", href: "/access#assessments" },
+  ],
+  recordTitle: "From competition to in-person finals",
+  recordBody: "AMS Derive 2026 concluded with 33 competitors at the in-person finals at IIT Bombay in July, from 50 who qualified. Jane Street was the edition’s Apex Partner, and Qube Research & Technologies (QRT) was the Convergence Partner for the finals. The event combined the contest with conversations among finalists and people from partner firms.",
+  recordLink: { label: "Explore the Derive 2026 record", href: "/derive" },
+  approachTitle: "The idea behind the work",
+  approachBody: "In his introduction to AMS, Tilak describes competitions as a way to put skills into practice and give people concrete work to discuss. A result can start a technical conversation; understanding someone’s ability also calls for their projects, experience, and explanation of how they think.",
+  contactTitle: "Work with AMS",
+  contactBody: "For a competition partnership or a coding assessment, tell the AMS team which skills and audience matter to you and what you want to achieve. That gives the conversation a concrete starting point.",
+  contact: { label: "Discuss a partnership or assessment", href: "/access#contact" },
+  writingTitle: "Writing by Tilak",
+  profilesTitle: "Elsewhere",
+  profiles: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/tilak-jain/" },
+    { label: "GitHub", href: "https://github.com/Tilak2006" },
+  ],
 } as const;

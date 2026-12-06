@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
+import { TEAM } from "@/content/team";
 import { PostBadges } from "@/components/ui/PostBadges";
 import { BLOG_PAGE, POST_PROVENANCE } from "@/content/blog";
 import type { BlogPost } from "@/lib/blog";
@@ -8,7 +9,8 @@ import neutral from "@/components/ui/Neutral.module.css";
 import styles from "./Blog.module.css";
 interface Props { post: BlogPost; }
 export function BlogArticle({ post }: Props) {
-  const authorHref = post.author === "Tilak Jain" ? "/team#tilak-jain" : post.author === "AMS Team" ? "/team" : undefined;
+  const member = TEAM.find(person => person.name === post.author);
+  const authorHref = member ? member.pagePath ?? `/team#${member.id}` : post.author === "AMS Team" ? "/team" : undefined;
   const { authorType, affiliation } = post.provenance;
   const byline = authorType === "ams" ? post.author
     : `${post.author} · ${authorType === "practitioner" ? affiliation ?? POST_PROVENANCE.practitioner : affiliation ?? ""}`.replace(/ · $/, "");

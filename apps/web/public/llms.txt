@@ -60,6 +60,7 @@ Key facts:
 - [FAQ](https://www.amshq.in/faq): answers for participants and firms
 - [Gallery](https://www.amshq.in/gallery): photographs from Derive '26 at IIT Bombay
 - [Team](https://www.amshq.in/team): founder, team members, and contribution opportunities
+- [Tilak Jain](https://www.amshq.in/team/tilak-jain): AMS founder biography, published writing, and public profiles.
 - [Blog](https://www.amshq.in/blog): notes about AMS and its competitions
 
 - [Expected value vs most likely outcome](https://www.amshq.in/blog/expected-value-vs-most-likely-outcome): a worked Derive Posterior probability problem, with binomial mode derivation and exact C++ and Python implementations

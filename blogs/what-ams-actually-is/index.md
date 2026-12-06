@@ -70,7 +70,7 @@ AMS](/access#assessments).
 
 ## The people behind AMS
 
-Tilak Jain founded AMS and organizes its national competitions. Problem
+[Tilak Jain](/team/tilak-jain) founded AMS and organizes its national competitions. Problem
 setters, volunteers, engineers, and people working on partnerships and
 community contribute to the contests and the platform.
 

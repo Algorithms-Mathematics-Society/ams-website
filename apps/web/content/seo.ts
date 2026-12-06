@@ -1,5 +1,5 @@
 import { OFFICIAL_PROFILES, SITE } from "@/content/site";
-import { TEAM } from "@/content/team";
+import { TEAM, FOUNDER_PROFILE } from "@/content/team";
 
 const ORGANIZATION_ID = `${SITE.url}/#organization`;
 const WEBSITE_ID = `${SITE.url}/#website`;
@@ -15,6 +15,7 @@ export const ORGANIZATION_JSONLD = {
   logo: `${SITE.url}/brand/logo.png`,
   description: SITE.description,
   foundingDate: "2026",
+  founder: { "@id": `${SITE.url}/team#tilak-jain` },
   location: { "@type": "Country", name: "India" },
   sameAs: Object.values(OFFICIAL_PROFILES),
 } as const;
@@ -48,7 +49,7 @@ export const TEAM_JSONLD = {
         "@type": "Person",
         "@id": `${SITE.url}/team#${member.id}`,
         name: member.name,
-        url: `${SITE.url}/team#${member.id}`,
+        url: `${SITE.url}${member.pagePath ?? `/team#${member.id}`}`,
         jobTitle: member.role,
         memberOf: { "@id": ORGANIZATION_ID },
         ...(member.profile ? { sameAs: [member.profile.href] } : {}),
@@ -58,6 +59,23 @@ export const TEAM_JSONLD = {
     })),
   },
 } as const;
+
+
+/** Keep the established person ID stable while giving the biography its own URL. */
+export const FOUNDER_PROFILE_JSONLD = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "@id": `${SITE.url}/team/tilak-jain#webpage`,
+  url: `${SITE.url}/team/tilak-jain`,
+  name: FOUNDER_PROFILE.title,
+  description: FOUNDER_PROFILE.description,
+  isPartOf: { "@id": WEBSITE_ID },
+  mainEntity: {
+    ...TEAM_JSONLD.mainEntity.itemListElement.find(entry => entry.item.name === "Tilak Jain")!.item,
+    sameAs: FOUNDER_PROFILE.profiles.map(profile => profile.href),
+    mainEntityOfPage: { "@id": `${SITE.url}/team/tilak-jain#webpage` },
+  },
+};
 
 /** The answers are also rendered as visible text on /faq. */
 export function faqPageJsonLd(
@@ -95,7 +113,7 @@ export function blogPostingJsonLd(post: {
         name: post.author,
         ...(member ? {
           "@id": `${SITE.url}/team#${member.id}`,
-          url: `${SITE.url}/team#${member.id}`,
+          url: `${SITE.url}${member.pagePath ?? `/team#${member.id}`}`,
           ...(member.profile ? { sameAs: [member.profile.href] } : {}),
         } : {}),
       };

@@ -17,14 +17,14 @@ const monthly = existsSync(monthlyDir) ? readdirSync(monthlyDir, { withFileTypes
   }
   return [];
 }) : [];
-const routes = ['/', '/derive', '/ascent', '/access', '/gallery', '/team', '/faq', '/updates', '/blog', '/blog/contribute', '/monthly', ...posts, ...monthly];
+const routes = ['/', '/derive', '/ascent', '/ascent/results', '/access', '/gallery', '/team', '/team/tilak-jain', '/faq', '/updates', '/blog', '/blog/contribute', '/monthly', ...posts, ...monthly];
 const decode = text => text.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const attributes = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, decode(value)]));
 const titles = new Set();
 const descriptions = new Set();
 const organizationId = `${base}/#organization`;
 const websiteId = `${base}/#website`;
-const allowedTypes = new Set(['Organization', 'Country', 'WebSite', 'CollectionPage', 'ItemList', 'ListItem', 'Person', 'FAQPage', 'Question', 'Answer', 'BlogPosting', 'WebPage', 'Event', 'Place', 'PostalAddress', 'CreativeWorkSeries', 'LearningResource', 'Article']);
+const allowedTypes = new Set(['Organization', 'Country', 'WebSite', 'CollectionPage', 'ProfilePage', 'ItemList', 'ListItem', 'Person', 'FAQPage', 'Question', 'Answer', 'BlogPosting', 'WebPage', 'Event', 'Place', 'PostalAddress', 'CreativeWorkSeries', 'LearningResource', 'Article']);
 function validateNode(node) {
   if (!node || typeof node !== 'object') return;
   if (node['@type']) assert(allowedTypes.has(node['@type']), `Unknown schema type: ${node['@type']}`);
@@ -84,6 +84,17 @@ for (const route of routes) {
       assert(decode(html).includes(entry.item.jobTitle));
     });
   }
+  if (route === '/team/tilak-jain') {
+    const profile = data.find(node => node['@type'] === 'ProfilePage');
+    assert.equal(profile.url, canonical);
+    assert.equal(profile.mainEntity['@id'], `${base}/team#tilak-jain`);
+    assert.equal(profile.mainEntity.url, canonical);
+    assert.equal(profile.mainEntity.name, 'Tilak Jain');
+    assert.equal(org.founder['@id'], profile.mainEntity['@id']);
+    profile.mainEntity.sameAs.forEach(url => assert(html.includes(`href="${url}"`)));
+    assert(html.includes('href="/blog/welcome-to-ams"'));
+    assert(!html.includes('href="/blog/expected-value-vs-most-likely-outcome"'));
+  }
   if (route === '/faq') {
     const faq = data.find(node => node['@type'] === 'FAQPage');
     const visible = decode(html.replace(/<script\b[^>]*>.*?<\/script>/gs, ''));
@@ -117,7 +128,11 @@ for (const route of routes) {
     assert.equal(article.author['@type'], authorName === 'AMS Team' ? 'Organization' : 'Person');
     assert.equal(article.author.name, authorName === 'AMS Team' ? org.name : authorName);
     if (authorName === 'AMS Team') assert.equal(article.author.url, base);
-    else assert(article.author.url.startsWith(`${base}/team#`));
+    else if (authorName === 'Tilak Jain') {
+      assert.equal(article.author.url, `${base}/team/tilak-jain`);
+      assert.equal(article.author['@id'], `${base}/team#tilak-jain`);
+      assert(html.includes('href="/team/tilak-jain"'));
+    } else assert(article.author.url.startsWith(`${base}/team#`));
   }
   if (route === '/derive') {
     const event = data.find(node => node['@type'] === 'Event');
