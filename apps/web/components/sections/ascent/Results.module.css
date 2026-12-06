@@ -47,7 +47,14 @@
   line-height: 1;
 }
 
-.figure { width: 64px; height: 64px; color: var(--shell-accent); flex: none; }
+.figure {
+  width: 132px;
+  height: 96px;
+  object-fit: contain;
+  object-position: top right;
+  flex: none;
+  border-radius: 4px;
+}
 
 .teamName { margin: 14px 0 0; font-size: 1.5rem; line-height: 1.2; }
 
@@ -103,7 +110,14 @@
   color: var(--shell-muted);
 }
 
-.rowFigure { width: 40px; height: 40px; color: var(--shell-accent); flex: none; }
+.rowFigure {
+  width: 72px;
+  height: 54px;
+  object-fit: contain;
+  object-position: center;
+  flex: none;
+  border-radius: 4px;
+}
 
 .rowMain { min-width: 0; }
 
@@ -131,6 +145,12 @@
 
 .rowBadge { color: #1f7a4d; }
 .rowBadgeMuted { color: var(--shell-muted); }
+
+.credit {
+  margin: 10px 0 0;
+  font-size: .8125rem;
+  color: var(--shell-muted);
+}
 
 .note { margin: 22px 0 0; font-size: var(--shell-text-label); color: var(--shell-muted); }
 

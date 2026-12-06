@@ -1,6 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
-import { ASCENT_RESULTS } from "@/content/ascentResults";
+import { ASCENT_RESULTS, PLATE_CREDIT } from "@/content/ascentResults";
 import { Constellation } from "./Constellation";
 import neutral from "@/components/ui/Neutral.module.css";
 import styles from "./Results.module.css";
@@ -23,7 +23,7 @@ export function ResultsBoard() {
               <Reveal className={`${styles.card} ${team.qualified ? styles.qualified : ""}`}>
                 <div className={styles.cardHead}>
                   <span className={styles.rank}>{team.rank}</span>
-                  <Constellation team={team.team} className={styles.figure} />
+                  <Constellation team={team.team} className={styles.figure} displayWidth={132} />
                 </div>
                 <h3 className={styles.teamName}>{team.team}</h3>
                 <p className={styles.time}>
@@ -44,7 +44,7 @@ export function ResultsBoard() {
             <li key={team.team}>
               <Reveal className={`${styles.row} ${team.qualified ? styles.qualified : ""}`}>
                 <span className={styles.rowRank}>{team.rank}</span>
-                <Constellation team={team.team} className={styles.rowFigure} />
+                <Constellation team={team.team} className={styles.rowFigure} displayWidth={72} />
                 <div className={styles.rowMain}>
                   <h3 className={styles.rowName}>{team.team}</h3>
                   <ul className={styles.rowMembers}>
@@ -56,7 +56,7 @@ export function ResultsBoard() {
                   <span className={styles.spread}>spread {team.spread.toFixed(2)} ms</span>
                 </div>
                 <span className={team.qualified ? styles.rowBadge : styles.rowBadgeMuted}>
-                  {team.qualified ? "Qualified" : "Not selected"}
+                  {team.qualified ? "Qualified" : "Qualified for individual selection"}
                 </span>
               </Reveal>
             </li>
@@ -64,6 +64,7 @@ export function ResultsBoard() {
         </ul>
 
         <p className={styles.note}>{ASCENT_RESULTS.qualifiedNote}</p>
+        <p className={styles.credit}>{PLATE_CREDIT}</p>
       </Container>
     </section>
   );

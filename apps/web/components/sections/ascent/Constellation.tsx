@@ -1,36 +1,26 @@
-import { CONSTELLATIONS } from "@/content/ascentResults";
+import Image from "next/image";
+import { PLATES } from "@/content/ascentResults";
 
 interface Props {
   team: string;
   className?: string;
+  /** Rendered width in CSS pixels, so the browser requests an honest size. */
+  displayWidth: number;
 }
 
-/** The team's constellation, drawn from coordinates rather than fetched. */
-export function Constellation({ team, className }: Props) {
-  const figure = CONSTELLATIONS[team];
-  if (!figure) return null;
+/** The plate for a team's constellation. Decorative, below the fold, lazy. */
+export function Constellation({ team, className, displayWidth }: Props) {
+  const plate = PLATES[team];
+  if (!plate) return null;
 
   return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false">
-      {figure.lines.map(([from, to]) => {
-        const a = figure.stars[from];
-        const b = figure.stars[to];
-        return (
-          <line
-            key={`${from}-${to}`}
-            x1={a[0]}
-            y1={a[1]}
-            x2={b[0]}
-            y2={b[1]}
-            stroke="currentColor"
-            strokeWidth="0.6"
-            opacity="0.38"
-          />
-        );
-      })}
-      {figure.stars.map(([x, y, r]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="currentColor" />
-      ))}
-    </svg>
+    <Image
+      src={plate.src}
+      width={plate.width}
+      height={plate.height}
+      alt={plate.alt}
+      sizes={`${displayWidth}px`}
+      className={className}
+    />
   );
 }

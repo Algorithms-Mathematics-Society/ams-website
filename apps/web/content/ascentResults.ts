@@ -22,7 +22,8 @@ export const ASCENT_RESULTS = {
     "Congratulations to every team that put a complete project together under the clock, and to the five teams going through to the codebase finale.",
   method:
     "Each team's best accepted revision was re-measured after the round over 100 repetitions on identical hardware, against the same input, with the same part substituted for nobody. The figure below each team is the median of those repetitions.",
-  qualifiedNote: "Five teams qualify directly. Individual selections are announced separately.",
+  qualifiedNote:
+    "Five teams qualify directly. Everyone else who finished a part is considered for individual selection, which is announced separately.",
   teams: [
     {
       rank: 1,
@@ -76,35 +77,58 @@ export const ASCENT_RESULTS = {
 } as const;
 
 /**
- * Where each team's stars sit, in a 0-100 box, with the lines that join them.
+ * The plate shown beside each team, named for the constellation the team is.
  *
- * Drawn rather than photographed: a star field is a handful of coordinates,
- * where an image of one is hundreds of kilobytes against a budget measured in
- * tens, and these scale to any card size without a second crop.
+ * Five are hand-coloured cards from Urania's Mirror (Sidney Hall, 1824) and
+ * Octans, a southern constellation that set never covered, is Hadley's own
+ * engraving of the instrument it is named for. All six are public domain;
+ * they are credited anyway, because the page is a record.
  */
-export const CONSTELLATIONS: Record<string, { stars: readonly (readonly [number, number, number])[]; lines: readonly (readonly [number, number])[] }> = {
+export interface Plate {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+export const PLATES: Record<string, Plate> = {
   Lynx: {
-    stars: [[10, 72, 1.6], [28, 58, 1.2], [44, 64, 1.9], [62, 40, 1.3], [78, 46, 1.5], [92, 24, 2.1]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
+    src: "/ascent/constellations/lynx.webp",
+    width: 320,
+    height: 223,
+    alt: "The constellation Lynx drawn as a lynx on a nineteenth century star card",
   },
   Virgo: {
-    stars: [[14, 30, 1.3], [34, 44, 1.7], [52, 34, 1.2], [58, 62, 2.2], [78, 54, 1.4], [88, 76, 1.2]],
-    lines: [[0, 1], [1, 2], [1, 3], [3, 4], [3, 5]],
+    src: "/ascent/constellations/virgo.webp",
+    width: 320,
+    height: 225,
+    alt: "The constellation Virgo drawn as a robed maiden on a nineteenth century star card",
   },
   Draco: {
-    stars: [[8, 80, 1.4], [26, 66, 1.2], [40, 74, 1.5], [56, 58, 1.3], [68, 34, 1.8], [86, 26, 1.4], [94, 46, 1.2]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]],
+    src: "/ascent/constellations/draco.webp",
+    width: 320,
+    height: 455,
+    alt: "The constellation Draco drawn as a coiled dragon on a nineteenth century star card",
   },
   Perseus: {
-    stars: [[16, 24, 1.5], [32, 46, 2.0], [50, 36, 1.3], [48, 66, 1.4], [70, 58, 1.6], [86, 36, 1.2]],
-    lines: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5]],
+    src: "/ascent/constellations/perseus.webp",
+    width: 320,
+    height: 224,
+    alt: "The constellation Perseus drawn as an armed figure on a nineteenth century star card",
   },
   Octans: {
-    stars: [[22, 34, 1.3], [46, 24, 1.5], [74, 40, 1.2], [56, 66, 1.8], [28, 70, 1.3]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]],
+    src: "/ascent/constellations/octans.webp",
+    width: 320,
+    height: 250,
+    alt: "An eighteenth century engraving of the octant, the instrument the constellation Octans is named for",
   },
   Cancer: {
-    stars: [[20, 36, 1.3], [44, 50, 1.9], [66, 38, 1.2], [60, 72, 1.4], [86, 66, 1.3]],
-    lines: [[0, 1], [1, 2], [1, 3], [3, 4]],
+    src: "/ascent/constellations/cancer.webp",
+    width: 320,
+    height: 457,
+    alt: "The constellation Cancer drawn as a crab on a nineteenth century star card",
   },
 };
+
+export const PLATE_CREDIT =
+  "Constellation cards from Urania's Mirror, Sidney Hall, 1824. Octant engraving by John Hadley. All public domain.";
