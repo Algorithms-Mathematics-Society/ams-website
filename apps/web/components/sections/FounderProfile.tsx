@@ -18,6 +18,19 @@ export function FounderProfile({ posts }: Props) {
           <h1 id="profile-name" className={styles.title}>{founder.name}</h1>
           {copy.paragraphs.map(paragraph => <p className={styles.body} key={paragraph}>{paragraph}</p>)}
         </header>
+        <section className={styles.section} aria-labelledby="profile-engineering">
+          <h2 id="profile-engineering" className={styles.heading}>{copy.engineeringTitle}</h2>
+          <ul>{copy.projects.map(project => <li className={styles.post} key={project.name}>
+            <h3 className={styles.projectTitle}>{project.name}</h3>
+            <p className={styles.body}>{project.body}</p>
+            <a href={project.link.href} className={neutral.textLink}>{project.link.label}<span aria-hidden="true"> ↗</span></a>
+          </li>)}</ul>
+          <div className={styles.post}>
+            <h3 className={styles.projectTitle}>{copy.learningTitle}</h3>
+            <p className={styles.body}>{copy.learningBody}</p>
+          </div>
+          <a href={copy.technicalContact.href} className={neutral.textLink}>{copy.technicalContact.label}<span aria-hidden="true"> ↗</span></a>
+        </section>
         <section className={styles.section} aria-labelledby="profile-record">
           <h2 id="profile-record" className={styles.heading}>{copy.recordTitle}</h2>
           <p className={styles.body}>{copy.recordBody}</p>

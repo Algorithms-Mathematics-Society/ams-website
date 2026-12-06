@@ -122,18 +122,36 @@ export const TEAM_STORY = {
   teamBody: "Working across problem design, software development, partnerships, and community.",
 } as const;
 
-/** Public facts: team roster and founder essay. Structure follows sales/foundations.md
- * and AMS_ACCESS_AUDIENCE_PERSPECTIVE.md: relevance, evidence, useful next step. */
+/** Sources: team roster, founder essay, personal-linkedin/post-archive.md (P3/P5),
+ * and the public Tilak2006/Order-Book and iicpc-proctor-lockdown repositories.
+ * Sales framing: relevant work, inspectable evidence, a matching next step.
+ * Book-guided work stays attributed; unpublished research drafts are excluded. */
 export const FOUNDER_PROFILE = {
   title: "Tilak Jain · Founder",
-  description: "Tilak Jain is the founder of AMS (Algorithms & Mathematics Society), organizing national competitions in quantitative reasoning and systems engineering.",
+  description: "Tilak Jain founded AMS and works on C++, quantitative programming, and Linux systems projects. Explore his engineering work, competitions, and writing.",
   backLabel: "Meet the AMS team",
   profileLabel: "About Tilak Jain",
   role: "Founder · Algorithms & Mathematics Society",
   paragraphs: [
-    "Tilak Jain is the founder of AMS (Algorithms & Mathematics Society). He organizes national competitions that give students a place to demonstrate quantitative reasoning and systems engineering skills through demanding problems.",
-    "His work at AMS brings together competitors, problem setters, engineers, and industry partners around that shared technical work. He is affiliated with the University of Mumbai.",
+    "Tilak Jain is the founder of AMS (Algorithms & Mathematics Society). His engineering work spans C++, quantitative programming, and Linux systems, with an interest in turning mathematical ideas into working software.",
+    "At AMS, he organizes national competitions in quantitative reasoning and systems engineering, bringing together competitors, problem setters, engineers, and industry partners. He is affiliated with the University of Mumbai.",
   ],
+  engineeringTitle: "Selected engineering work",
+  projects: [
+    {
+      name: "C++ order-book matching engine",
+      body: "A price-time priority matching engine for limit orders, market orders, and cancellations. The project explores how memory allocation and data layout affect the matching path, with a reference implementation for correctness checks and a documented benchmark harness.",
+      link: { label: "Explore the code and design decisions", href: "https://github.com/Tilak2006/Order-Book" },
+    },
+    {
+      name: "Linux application and network controls",
+      body: "Built for the IICPC technical challenge using Go and eBPF. The project explores application allowlisting and network restrictions through Linux security hooks and DNS filtering, including the boundary between user-space policy and kernel enforcement.",
+      link: { label: "Explore the implementation and setup", href: "https://github.com/Tilak2006/iicpc-proctor-lockdown" },
+    },
+  ],
+  learningTitle: "Financial mathematics in C++",
+  learningBody: "While working through John Armstrong’s C++ for Financial Mathematics, Tilak built a Monte Carlo option pricer, a matrix class, and a portfolio simulation with delta hedging. He has written about that learning process on LinkedIn, focusing on the step from understanding a mathematical model to implementing and testing it.",
+  technicalContact: { label: "Connect with Tilak about engineering work", href: "https://www.linkedin.com/in/tilak-jain/" },
   workTitle: "What AMS makes possible",
   workBody: "AMS connects opportunities to compete with tools for running and reviewing technical assessments.",
   work: [

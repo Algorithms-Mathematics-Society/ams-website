@@ -10,3 +10,5 @@
 .links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; }
 .post { margin-top: 24px; }
 .post .body { margin-top: 8px; }
+
+.projectTitle { font-size: 1.125rem; font-weight: 600; line-height: 1.4; }

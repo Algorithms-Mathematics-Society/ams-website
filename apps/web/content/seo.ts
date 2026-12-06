@@ -72,6 +72,7 @@ export const FOUNDER_PROFILE_JSONLD = {
   isPartOf: { "@id": WEBSITE_ID },
   mainEntity: {
     ...TEAM_JSONLD.mainEntity.itemListElement.find(entry => entry.item.name === "Tilak Jain")!.item,
+    description: FOUNDER_PROFILE.description,
     sameAs: FOUNDER_PROFILE.profiles.map(profile => profile.href),
     mainEntityOfPage: { "@id": `${SITE.url}/team/tilak-jain#webpage` },
   },
