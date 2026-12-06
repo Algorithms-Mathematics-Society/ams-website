@@ -8,6 +8,8 @@ import { FOUNDER_PROFILE_JSONLD, breadcrumbJsonLd } from "@/content/seo";
 
 export const metadata = createPageMetadata({
   title: FOUNDER_PROFILE.title,
+  absoluteTitle: true,
+  image: FOUNDER_PROFILE.socialImage,
   description: FOUNDER_PROFILE.description,
   path: "/team/tilak-jain",
 });

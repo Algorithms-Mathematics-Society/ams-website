@@ -129,7 +129,13 @@ export const TEAM_STORY = {
  * Book-guided work stays attributed. Research is described at project level,
  * without strategy details, benchmark claims, or private operational information. */
 export const FOUNDER_PROFILE = {
-  title: "Tilak Jain · Founder & Systems Engineering",
+  title: "Tilak Jain | AMS Founder & Systems Engineering",
+  socialImage: {
+    url: "/images/team/tilak-jain.png",
+    width: 1200,
+    height: 630,
+    alt: "Tilak Jain, founder of AMS. Systems engineering, quantitative programming, and writing.",
+  },
   updatedDate: "2026-12-07",
   updatedLabel: "Updated",
   description: "Tilak Jain founded AMS and works on C++, quantitative programming, and Linux systems projects. Explore his engineering work, competitions, and writing.",

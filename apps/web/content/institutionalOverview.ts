@@ -16,6 +16,7 @@ export const INSTITUTIONAL_OVERVIEW = {
   },
   action: { label: "Meet the team", href: "/team" },
   evidenceLinks: [
+    { label: "Tilak Jain, founder of AMS", href: "/team/tilak-jain" },
     { label: "Why we run competitions", href: "/blog/welcome-to-ams" },
   ],
   mandate: [

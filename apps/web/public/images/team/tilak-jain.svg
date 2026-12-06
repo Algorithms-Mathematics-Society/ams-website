@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f7f6f2"/>
+  <path d="M72 90H1128" stroke="#c8c6bd"/>
+  <g fill="#252823" font-family="DejaVu Sans, sans-serif">
+    <text x="72" y="65" font-size="22" letter-spacing="3">AMS</text>
+    <text x="72" y="224" font-size="76" letter-spacing="-3">Tilak Jain</text>
+    <text x="76" y="285" font-size="27">Founder, Algorithms &amp; Mathematics Society</text>
+    <text x="76" y="389" font-size="28">Systems engineering · Quantitative programming</text>
+    <text x="76" y="435" font-size="28">Projects, competitions, and writing</text>
+    <text x="76" y="562" font-size="21" fill="#5d6258">amshq.in/team/tilak-jain</text>
+  </g>
+</svg>
