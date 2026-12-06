@@ -23,11 +23,15 @@ export function FounderProfile({ posts }: Props) {
           <ul>{copy.projects.map(project => <li className={styles.post} key={project.name}>
             <h3 className={styles.projectTitle}>{project.name}</h3>
             <p className={styles.body}>{project.body}</p>
-            <a href={project.link.href} className={neutral.textLink}>{project.link.label}<span aria-hidden="true"> ↗</span></a>
+            {"link" in project && <a href={project.link.href} className={neutral.textLink}>{project.link.label}<span aria-hidden="true"> ↗</span></a>}
           </li>)}</ul>
           <div className={styles.post}>
             <h3 className={styles.projectTitle}>{copy.learningTitle}</h3>
             <p className={styles.body}>{copy.learningBody}</p>
+          </div>
+          <div className={styles.post}>
+            <h3 className={styles.projectTitle}>{copy.skillsTitle}</h3>
+            <p className={styles.body}>{copy.skillsBody}</p>
           </div>
           <a href={copy.technicalContact.href} className={neutral.textLink}>{copy.technicalContact.label}<span aria-hidden="true"> ↗</span></a>
         </section>
