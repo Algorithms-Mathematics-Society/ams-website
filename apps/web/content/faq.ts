@@ -21,6 +21,16 @@ export const FAQ: FaqItem[] = [
       "AMS stands for Algorithms & Mathematics Society. It is an Indian organization that runs Derive, a quantitative reasoning contest, and Ascent, a systems engineering contest. AMS also builds Access, a desktop platform for proctored assessments.",
   },
   {
+    question: "Who founded AMS?",
+    answer: "Tilak Jain founded AMS (Algorithms & Mathematics Society) and organizes its national competitions in quantitative reasoning and systems engineering. His engineering work includes C++, native desktop assessment software, and Python market-data research tools.",
+    links: [{ label: "Tilak Jain: biography and engineering work", href: "/team/tilak-jain" }],
+  },
+  {
+    question: "Where are the Ascent 2026 Round 2 results?",
+    answer: "AMS publishes the results of Ascent 2026 Round 2 on its results page. The team implementation round was held on 6 December 2026; the published results distinguish the five directly qualifying teams from the sixth listed team.",
+    links: [{ label: "Ascent Round 2 results and methodology", href: "/ascent/results" }],
+  },
+  {
     question: "Is this the AMS previously at amsociety.in?",
     answer:
       "Yes. AMS (Algorithms & Mathematics Society), previously at amsociety.in, now publishes its competitions, team, and partnership information at www.amshq.in. The Ascent registration platform is at ascent.amshq.in.",

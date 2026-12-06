@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PROFILE_BREADCRUMBS, BREADCRUMB_LABEL } from "@/content/breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { FOUNDER_PROFILE as copy, TEAM, TEAM_STORY } from "@/content/team";
 import type { BlogPost } from "@/lib/blog";
@@ -13,10 +15,11 @@ export function FounderProfile({ posts }: Props) {
     <article className={styles.page} aria-labelledby="profile-name">
       <Container size="reading">
         <header className={styles.header}>
-          <Link href="/team" className={neutral.textLink}><span aria-hidden="true">← </span>{copy.backLabel}</Link>
+          <Breadcrumbs items={PROFILE_BREADCRUMBS} label={BREADCRUMB_LABEL} />
           <p className={styles.kicker}>{copy.role}</p>
           <h1 id="profile-name" className={styles.title}>{founder.name}</h1>
           {copy.paragraphs.map(paragraph => <p className={styles.body} key={paragraph}>{paragraph}</p>)}
+          <p className={styles.kicker}>{copy.updatedLabel} <time dateTime={copy.updatedDate}>{new Date(copy.updatedDate).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time></p>
         </header>
         <section className={styles.section} aria-labelledby="profile-engineering">
           <h2 id="profile-engineering" className={styles.heading}>{copy.engineeringTitle}</h2>

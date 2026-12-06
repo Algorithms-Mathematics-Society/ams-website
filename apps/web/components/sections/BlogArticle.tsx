@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { blogBreadcrumbs, BREADCRUMB_LABEL } from "@/content/breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { TEAM } from "@/content/team";
 import { PostBadges } from "@/components/ui/PostBadges";
@@ -17,7 +19,7 @@ export function BlogArticle({ post }: Props) {
   return (
     <article aria-labelledby="article-title">
       <header className={styles.articleHeader}><Container size="reading">
-        <Link href="/blog" className={neutral.textLink}><span aria-hidden="true">← </span>{BLOG_PAGE.backLabel}</Link>
+        <Breadcrumbs items={blogBreadcrumbs(post)} label={BREADCRUMB_LABEL} />
         <h1 id="article-title" className={styles.articleTitle}>{post.title}</h1>
         <p className={styles.body}>{post.description}</p>
         <div className={styles.meta}>

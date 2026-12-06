@@ -1,0 +1,6 @@
+.nav { color: var(--shell-muted); font-size: .875rem; line-height: 1.6; }
+.list { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.item { display: inline-flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.item a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.item a:focus-visible { outline: 2px solid var(--shell-accent); outline-offset: 4px; }
+.separator { flex-shrink: 0; }

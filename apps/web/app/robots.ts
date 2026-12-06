@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 import { SITE } from "@/content/site";
 
 /**
- * Everything is public. AI crawlers are named explicitly so a future
- * disallow rule can never silently cut AMS out of assistant answers;
- * being quotable by Claude/ChatGPT/Gemini is part of the SEO strategy.
+ * Public content is crawlable. Search, user-triggered retrieval, and training
+ * agents have different purposes. Preserve the existing access policy;
+ * crawl permission does not establish indexing or citation.
  */
 const AI_CRAWLERS = [
   "GPTBot",

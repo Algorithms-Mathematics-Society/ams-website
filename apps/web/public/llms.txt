@@ -22,7 +22,7 @@ Key facts:
   individual online qualifier to team optimization at partner campuses and
   an on-site codebase finale. Registration for the 2026 edition is closed. Existing applicants can check
   https://ascent.amshq.in/register/status. Following disruption to the 24 October attempt, the rescheduled qualifier
-  was held on 1 November 2026, confirmed by the AMS organizer. Round 2 is scheduled for 6 December. The final is planned for
+  was held on 1 November 2026, confirmed by the AMS organizer. Round 2 was held on 6 December 2026; results and methodology are published at https://www.amshq.in/ascent/results. The final is planned for
   20 December 2026 in Mumbai; the final date and venue are tentative. The contest
   platform publishes the current schedule and entry requirements.
 - Access is the AMS proctored assessment platform. It uses a desktop
@@ -48,6 +48,10 @@ Key facts:
   also available to discuss via https://www.amshq.in/access. Access assessments
   are a separate conversation at https://www.amshq.in/access#assessments.
 
+- Tilak Jain’s biography at https://www.amshq.in/team/tilak-jain documents his
+  AMS role and selected engineering work, with links to public repositories.
+  It distinguishes personal projects from contributions to the AMS team’s software.
+
 ## Pages
 
 - [Home](https://www.amshq.in/): competitions, sponsorships, and the AMS record
@@ -62,6 +66,10 @@ Key facts:
 - [Team](https://www.amshq.in/team): founder, team members, and contribution opportunities
 - [Tilak Jain](https://www.amshq.in/team/tilak-jain): AMS founder biography, published writing, and public profiles.
 - [Blog](https://www.amshq.in/blog): notes about AMS and its competitions
+- [Why AMS runs competitions](https://www.amshq.in/blog/welcome-to-ams): Tilak Jain’s explanation of the purpose behind AMS competitions
+- [Meet AMS](https://www.amshq.in/blog/what-ams-actually-is): an introduction to Derive, Ascent, and Access
+- [AMS Monthly](https://www.amshq.in/monthly): published schedule and released monthly problems
+- [Write for AMS](https://www.amshq.in/blog/contribute): contributor guidance and current pitch status
 
 - [Expected value vs most likely outcome](https://www.amshq.in/blog/expected-value-vs-most-likely-outcome): a worked Derive Posterior probability problem, with binomial mode derivation and exact C++ and Python implementations
 

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import matter from 'gray-matter';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -24,7 +25,7 @@ const titles = new Set();
 const descriptions = new Set();
 const organizationId = `${base}/#organization`;
 const websiteId = `${base}/#website`;
-const allowedTypes = new Set(['Organization', 'Country', 'WebSite', 'CollectionPage', 'ProfilePage', 'ItemList', 'ListItem', 'Person', 'FAQPage', 'Question', 'Answer', 'BlogPosting', 'WebPage', 'Event', 'Place', 'PostalAddress', 'CreativeWorkSeries', 'LearningResource', 'Article']);
+const allowedTypes = new Set(['Organization', 'Country', 'WebSite', 'CollectionPage', 'BreadcrumbList', 'ProfilePage', 'ItemList', 'ListItem', 'Person', 'FAQPage', 'Question', 'Answer', 'BlogPosting', 'WebPage', 'Event', 'Place', 'PostalAddress', 'CreativeWorkSeries', 'LearningResource', 'Article']);
 function validateNode(node) {
   if (!node || typeof node !== 'object') return;
   if (node['@type']) assert(allowedTypes.has(node['@type']), `Unknown schema type: ${node['@type']}`);
@@ -63,6 +64,35 @@ for (const route of routes) {
   assert(!/noindex/i.test(meta('robots') || ''), `${route}: indexable`);
   const data = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(([, json]) => JSON.parse(json));
   data.forEach(validateNode);
+  const breadcrumb = data.find(node => node['@type'] === 'BreadcrumbList');
+  if (route === '/team/tilak-jain' || (route.startsWith('/blog/') && route !== '/blog/contribute')) {
+    assert(breadcrumb, `${route}: breadcrumb schema`);
+    assert(html.includes('aria-label="Breadcrumb"'), `${route}: visible breadcrumbs`);
+    assert.equal(breadcrumb.itemListElement.at(-1).item, canonical);
+    const visible = decode(html.replace(/<script\b[^>]*>.*?<\/script>/gs, ''));
+    breadcrumb.itemListElement.forEach((entry, index) => {
+      assert.equal(entry.position, index + 1);
+      assert(visible.includes(entry.name), `${route}: visible breadcrumb name`);
+      assert(entry.item.startsWith(base));
+    });
+  }
+  // Check crawlable internal links and fragment targets in the generated HTML.
+  for (const [, tag] of html.matchAll(/(<a\b[^>]*>)/g)) {
+    const href = attributes(tag).href;
+    if (!href || /^(mailto:|tel:|javascript:)/i.test(href)) continue;
+    const target = new URL(href, canonical);
+    if (target.origin !== base) continue;
+    const targetPath = decodeURIComponent(target.pathname).replace(/\/$/, '') || '/';
+    const targetHtml = resolve(built, targetPath === '/' ? 'index.html' : `${targetPath.slice(1)}.html`);
+    if (existsSync(targetHtml)) {
+      if (target.hash) {
+        const body = readFileSync(targetHtml, 'utf8');
+        assert(body.includes(`id="${decodeURIComponent(target.hash.slice(1))}"`), `${route}: broken fragment ${href}`);
+      }
+    } else {
+      assert(existsSync(resolve('public', targetPath.slice(1))), `${route}: broken internal link ${href}`);
+    }
+  }
   const org = data.find(node => node['@type'] === 'Organization');
   assert.equal(org['@id'], organizationId);
   assert.equal(org.name, 'Algorithms & Mathematics Society');
@@ -90,15 +120,24 @@ for (const route of routes) {
     assert.equal(profile.mainEntity['@id'], `${base}/team#tilak-jain`);
     assert.equal(profile.mainEntity.url, canonical);
     assert.equal(profile.mainEntity.name, 'Tilak Jain');
+    assert(!Number.isNaN(Date.parse(profile.dateModified)));
+    assert(html.includes(`dateTime="${profile.dateModified}"`) || html.includes(`datetime="${profile.dateModified}"`));
+    const profileSitemap = readFileSync(resolve(built, 'sitemap.xml.body'), 'utf8');
+    assert(profileSitemap.includes(`<loc>${canonical}</loc>\n<lastmod>${profile.dateModified}</lastmod>`));
     assert.equal(org.founder['@id'], profile.mainEntity['@id']);
     profile.mainEntity.sameAs.forEach(url => assert(html.includes(`href="${url}"`)));
     assert(html.includes('href="/blog/welcome-to-ams"'));
     assert(!html.includes('href="/blog/expected-value-vs-most-likely-outcome"'));
+    const founderArticleHtml = readFileSync(resolve(built, 'blog/welcome-to-ams.html'), 'utf8');
+    const founderArticle = [...founderArticleHtml.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+      .map(([, json]) => JSON.parse(json)).find(node => node['@type'] === 'BlogPosting');
+    assert.deepEqual(founderArticle.author.sameAs, profile.mainEntity.sameAs);
   }
   if (route === '/faq') {
     const faq = data.find(node => node['@type'] === 'FAQPage');
     const visible = decode(html.replace(/<script\b[^>]*>.*?<\/script>/gs, ''));
-    assert.equal(faq.mainEntity.length, 10);
+    const faqSource = readFileSync(resolve('content/faq.ts'), 'utf8');
+    assert.equal(faq.mainEntity.length, [...faqSource.matchAll(/question: "/g)].length);
     faq.mainEntity.forEach(question => {
       assert.equal(question['@type'], 'Question');
       assert.equal(question.acceptedAnswer['@type'], 'Answer');
@@ -124,15 +163,17 @@ for (const route of routes) {
       assert(sitemapBody.includes(`<loc>${canonical}</loc>\n<lastmod>${iso}</lastmod>`) ||
         new RegExp(`<loc>${canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>\\s*<lastmod>${iso}</lastmod>`).test(sitemapBody), `${route}: updated sitemap date`);
     }
-    const authorName = source.match(/^author: "(.*?)"/m)?.[1];
+    const authorName = matter(source).data.author;
     assert.equal(article.author['@type'], authorName === 'AMS Team' ? 'Organization' : 'Person');
     assert.equal(article.author.name, authorName === 'AMS Team' ? org.name : authorName);
+    assert.equal(meta('author'), authorName);
+    if (article.author.url) assert.equal(meta('article:author'), article.author.url);
     if (authorName === 'AMS Team') assert.equal(article.author.url, base);
     else if (authorName === 'Tilak Jain') {
       assert.equal(article.author.url, `${base}/team/tilak-jain`);
       assert.equal(article.author['@id'], `${base}/team#tilak-jain`);
       assert(html.includes('href="/team/tilak-jain"'));
-    } else assert(article.author.url.startsWith(`${base}/team#`));
+    } else if (article.author.url) assert(article.author.url.startsWith(`${base}/team#`));
   }
   if (route === '/derive') {
     const event = data.find(node => node['@type'] === 'Event');

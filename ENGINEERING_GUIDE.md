@@ -611,3 +611,23 @@ historical case studies. Access assessments have a direct hero anchor and a
 separate preparation/review explanation with their own enquiry CTA. Keep the
 assessment workflow and sponsorship offer distinct. Private messages and raw
 feedback exports must not become public assets or committed evidence by default.
+
+
+## Search identity and regression checks
+
+Use `personJsonLd` in `content/seo.ts` for team and article identities. Keep the
+established `/team#tilak-jain` identifier; the biography URL is
+`/team/tilak-jain`. Visible biography and article breadcrumbs and their JSON-LD
+share `content/breadcrumbs.ts`. Article metadata names the actual byline author.
+
+The profile revision date is editorial, shared by the visible page, ProfilePage
+markup, and sitemap. Change it only after a material biography revision, never
+on every build. Keep the supplemental `llms.txt` summary aligned with published
+results and link to evidence rather than restating tentative information as fact.
+
+`.github/workflows/site-quality.yml` runs the local quality checks on PRs and
+main pushes. `pnpm --filter web check:seo` validates built HTML, including
+internal links, fragment targets, breadcrumbs and identity consistency.
+`pnpm --filter web check:seo-live` checks production after deployment. These
+checks do not replace Search Console, Bing Webmaster Tools, or external rich
+result validation. See `docs/seo-aeo-2026-12-07.md` for the audit and follow-up.

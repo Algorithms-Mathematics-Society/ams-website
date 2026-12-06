@@ -53,8 +53,9 @@ Run from the repo root (pnpm workspace; the app lives in `apps/web`):
 - `pnpm build` - production build; every route must stay `○ (Static)`
 - `pnpm lint` / `pnpm typecheck` - ESLint / `tsc --noEmit`
 
-CI is not set up yet - wiring lint/typecheck/build into a workflow is open debt
-(committed-but-unwired checks count as unenforced).
+GitHub Actions `.github/workflows/site-quality.yml` runs lint, typecheck, the
+Monthly unit tests, a production build, and rendered SEO checks on PRs and main
+pushes. Branch protection and the independent Vercel integration remain separate.
 
 ## Working conventions
 

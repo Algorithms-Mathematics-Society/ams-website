@@ -1,5 +1,6 @@
 import { OFFICIAL_PROFILES, SITE } from "@/content/site";
-import { TEAM, FOUNDER_PROFILE } from "@/content/team";
+import type { BreadcrumbItem } from "@/content/breadcrumbs";
+import { TEAM, FOUNDER_PROFILE, type TeamMember } from "@/content/team";
 
 const ORGANIZATION_ID = `${SITE.url}/#organization`;
 const WEBSITE_ID = `${SITE.url}/#website`;
@@ -15,7 +16,7 @@ export const ORGANIZATION_JSONLD = {
   logo: `${SITE.url}/brand/logo.png`,
   description: SITE.description,
   foundingDate: "2026",
-  founder: { "@id": `${SITE.url}/team#tilak-jain` },
+  founder: { "@type": "Person", "@id": `${SITE.url}/team#tilak-jain`, name: "Tilak Jain", url: `${SITE.url}/team/tilak-jain` },
   location: { "@type": "Country", name: "India" },
   sameAs: Object.values(OFFICIAL_PROFILES),
 } as const;
@@ -31,6 +32,35 @@ export const WEBSITE_JSONLD = {
   publisher: { "@id": ORGANIZATION_ID },
 } as const;
 
+/** One identity per member, reused by biographies, team pages, and articles. */
+export function personJsonLd(member: TeamMember) {
+  return {
+    "@type": "Person",
+    "@id": `${SITE.url}/team#${member.id}`,
+    name: member.name,
+    url: `${SITE.url}${member.pagePath ?? `/team#${member.id}`}`,
+    jobTitle: member.role,
+    memberOf: { "@id": ORGANIZATION_ID },
+    ...(member.id === "tilak-jain" ? { sameAs: FOUNDER_PROFILE.profiles.map(profile => profile.href) }
+      : member.profile ? { sameAs: [member.profile.href] } : {}),
+    ...(member.image ? { image: `${SITE.url}${member.image.src}` } : {}),
+    ...(member.bio ? { description: member.bio } : {}),
+  };
+}
+
+export function breadcrumbJsonLd(items: readonly BreadcrumbItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: new URL(item.path, SITE.url).toString(),
+    })),
+  };
+}
+
 /** Only the roles and identity links published in the visible team roster. */
 export const TEAM_JSONLD = {
   "@context": "https://schema.org",
@@ -45,17 +75,7 @@ export const TEAM_JSONLD = {
     itemListElement: TEAM.map((member, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      item: {
-        "@type": "Person",
-        "@id": `${SITE.url}/team#${member.id}`,
-        name: member.name,
-        url: `${SITE.url}${member.pagePath ?? `/team#${member.id}`}`,
-        jobTitle: member.role,
-        memberOf: { "@id": ORGANIZATION_ID },
-        ...(member.profile ? { sameAs: [member.profile.href] } : {}),
-        ...(member.image ? { image: `${SITE.url}${member.image.src}` } : {}),
-        ...(member.bio ? { description: member.bio } : {}),
-      },
+      item: personJsonLd(member),
     })),
   },
 } as const;
@@ -68,10 +88,11 @@ export const FOUNDER_PROFILE_JSONLD = {
   "@id": `${SITE.url}/team/tilak-jain#webpage`,
   url: `${SITE.url}/team/tilak-jain`,
   name: FOUNDER_PROFILE.title,
+  dateModified: FOUNDER_PROFILE.updatedDate,
   description: FOUNDER_PROFILE.description,
   isPartOf: { "@id": WEBSITE_ID },
   mainEntity: {
-    ...TEAM_JSONLD.mainEntity.itemListElement.find(entry => entry.item.name === "Tilak Jain")!.item,
+    ...personJsonLd(TEAM.find(member => member.id === "tilak-jain")!),
     description: FOUNDER_PROFILE.description,
     sameAs: FOUNDER_PROFILE.profiles.map(profile => profile.href),
     mainEntityOfPage: { "@id": `${SITE.url}/team/tilak-jain#webpage` },
@@ -109,15 +130,7 @@ export function blogPostingJsonLd(post: {
   const member = TEAM.find((person) => person.name === post.author);
   const author = post.author === "AMS Team"
     ? { "@type": "Organization", "@id": ORGANIZATION_ID, name: SITE.legalName, url: SITE.url }
-    : {
-        "@type": "Person",
-        name: post.author,
-        ...(member ? {
-          "@id": `${SITE.url}/team#${member.id}`,
-          url: `${SITE.url}${member.pagePath ?? `/team#${member.id}`}`,
-          ...(member.profile ? { sameAs: [member.profile.href] } : {}),
-        } : {}),
-      };
+    : member ? personJsonLd(member) : { "@type": "Person", name: post.author };
 
   return {
     "@context": "https://schema.org",

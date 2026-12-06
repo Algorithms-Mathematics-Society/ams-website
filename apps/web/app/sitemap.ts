@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/blog";
 import { getReleasedProblems } from "@/lib/monthly";
+import { FOUNDER_PROFILE } from "@/content/team";
 import { SITE } from "@/content/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -18,7 +19,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/blog",
     "/blog/contribute",
     "/monthly",
-  ].map((path) => ({ url: new URL(path || "/", SITE.url).toString() }));
+  ].map((path) => ({
+    url: new URL(path || "/", SITE.url).toString(),
+    ...(path === "/team/tilak-jain" ? { lastModified: FOUNDER_PROFILE.updatedDate } : {}),
+  }));
 
   const posts = await getAllPosts();
   const postPaths = posts.map((post) => ({

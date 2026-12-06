@@ -3,7 +3,8 @@ import { getAllPosts } from "@/lib/blog";
 import { FounderProfile } from "@/components/sections/FounderProfile";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FOUNDER_PROFILE } from "@/content/team";
-import { FOUNDER_PROFILE_JSONLD } from "@/content/seo";
+import { PROFILE_BREADCRUMBS } from "@/content/breadcrumbs";
+import { FOUNDER_PROFILE_JSONLD, breadcrumbJsonLd } from "@/content/seo";
 
 export const metadata = createPageMetadata({
   title: FOUNDER_PROFILE.title,
@@ -15,6 +16,7 @@ export default async function FounderProfilePage() {
   const posts = (await getAllPosts()).filter(post => post.author === "Tilak Jain");
   return <>
     <JsonLd data={FOUNDER_PROFILE_JSONLD} />
+    <JsonLd data={breadcrumbJsonLd(PROFILE_BREADCRUMBS)} />
     <FounderProfile posts={posts} />
   </>;
 }
