@@ -17,7 +17,11 @@ assert.equal(new Set(urls).size, urls.length, 'Unique sitemap URLs');
 for (const url of urls) {
   assert.equal(new URL(url).origin, base);
   const html = await get(new URL(url).pathname);
-  assert(html.includes(`rel="canonical" href="${url}"`), `${url}: self canonical`);
+  const canonicalTag = [...html.matchAll(/<link\b[^>]*>/g)]
+    .map(([tag]) => Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value])))
+    .find(tag => tag.rel === 'canonical');
+  assert(canonicalTag?.href, `${url}: canonical exists`);
+  assert.equal(new URL(canonicalTag.href).href, new URL(url).href, `${url}: self canonical`);
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${url}: H1`);
   assert(!/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(html), `${url}: meta indexability`);
 }
