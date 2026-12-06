@@ -193,5 +193,6 @@ export const FOUNDER_PROFILE = {
   profiles: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/tilak-jain/" },
     { label: "GitHub", href: "https://github.com/Tilak2006" },
+    { label: "Codeforces", href: "https://codeforces.com/profile/tee_01" },
   ],
 } as const;
