@@ -26,6 +26,11 @@ export function AscentStandard() {
                   <p className={styles.date}>{round.date}</p>
                   <p className={styles.setting}>{round.setting}</p>
                   <p className={`${neutral.body} ${styles.body}`}>{round.body}</p>
+                  {"resultHref" in round ? (
+                    <Link href={round.resultHref} className={`${neutral.textLink} ${styles.roundLink}`}>
+                      {round.resultLabel}
+                    </Link>
+                  ) : null}
                 </div>
               </Reveal>
             </li>

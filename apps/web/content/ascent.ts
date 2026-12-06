@@ -28,7 +28,7 @@ export const ASCENT_STANDARD = {
   linkHref: "https://ascent.amshq.in/#timeline",
   rounds: [
     { number: "01", title: "Online qualifier", date: "1 November 2026 · Rescheduled round held", setting: "Individual · AMS Access", body: "The qualifier covers C++ proficiency, puzzles, and debugging. After disruption to the 24 October attempt, the rescheduled round was held on 1 November." },
-    { number: "02", title: "Team implementation", date: "6 December 2026", setting: "Teams · Partner campuses to be announced", body: "Implement and optimize solutions under shared constraints." },
+    { number: "02", title: "Team implementation", date: "6 December 2026 · Held", setting: "Teams · AMS Access", body: "Implement and optimize solutions under shared constraints.", resultHref: "/ascent/results", resultLabel: "Results" },
     { number: "03", title: "Codebase finale", date: "20 December 2026 · Tentative", setting: "On site · Mumbai, tentative", body: "Work on a real codebase while preserving its required behaviour." },
   ],
 } as const;

@@ -8,6 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "",
     "/derive",
     "/ascent",
+    "/ascent/results",
     "/access",
     "/gallery",
     "/team",

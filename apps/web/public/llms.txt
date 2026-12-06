@@ -54,6 +54,7 @@ Key facts:
 - [Derive](https://www.amshq.in/derive): the quantitative reasoning contest and 2026 edition
 - [Derive partners](https://www.amshq.in/derive#partners): the 2026 event partnerships
 - [Ascent](https://www.amshq.in/ascent): the C++ performance competition
+- [Ascent Round 2 results](https://www.amshq.in/ascent/results): final standings from the team implementation round held 6 December 2026
 - [Ascent entry status](https://ascent.amshq.in/register/status): check an existing application
 - [Partnerships](https://www.amshq.in/access): Ascent and Derive sponsorships, followed by hiring assessments
 - [FAQ](https://www.amshq.in/faq): answers for participants and firms
