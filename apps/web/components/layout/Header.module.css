@@ -33,7 +33,7 @@
 
 .legalName {
   display: none;
-  max-width: 168px;
+  white-space: nowrap;
   padding-left: 20px;
   border-left: 1px solid var(--shell-border, #dedede);
   color: var(--shell-muted, #5b5b5b);
@@ -58,7 +58,8 @@
   white-space: nowrap;
 }
 
-.navLink[aria-current="page"]::after {
+.navLink[aria-current="page"]::after,
+.competitionTrigger[data-active]::after {
   position: absolute;
   right: 12px;
   bottom: 4px;
@@ -182,3 +183,13 @@
 @media (min-width: 1280px) {
   .legalName { display: block; }
 }
+
+.competitionNav { position: relative; display: flex; height: 100%; align-items: center; }
+.competitionTrigger { gap: 6px; border: 0; background: transparent; cursor: pointer; }
+.competitionTrigger svg { transition: transform 120ms ease-out; }
+.competitionTrigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.competitionPanel { position: absolute; top: 100%; left: 0; min-width: 176px; padding-top: 6px; }
+.competitionLinks { padding: 4px; border: 1px solid var(--shell-border, #dedede); border-radius: 6px; background: var(--shell-canvas, #fff); box-shadow: 0 6px 18px #0000000d; }
+.competitionLink { display: flex; min-height: 44px; align-items: center; padding: 0 12px; border-radius: 3px; font-size: .875rem; font-weight: 500; }
+.competitionLink:hover, .competitionLink:focus-visible, .competitionLink[aria-current="page"] { background: var(--shell-surface, #f5f5f5); }
+@media (prefers-reduced-motion: reduce) { .competitionTrigger svg { transition: none; } }

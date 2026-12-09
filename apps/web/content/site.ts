@@ -22,9 +22,16 @@ export const OFFICIAL_PROFILES = {
   youtube: "https://www.youtube.com/@amsalphaofficial",
 } as const;
 
+export const COMPETITION_NAV = {
+  label: "Competitions",
+  links: [
+    { label: "Ascent", href: "/ascent" },
+    { label: "Derive", href: "/derive" },
+  ],
+} as const;
+
 export const NAV_LINKS: NavLink[] = [
-  { label: "Ascent", href: "/ascent" },
-  { label: "Derive", href: "/derive" },
+  ...COMPETITION_NAV.links,
   { label: "Partnerships", href: "/access" },
   { label: "Gallery", href: "/gallery" },
   { label: "Team", href: "/team" },
