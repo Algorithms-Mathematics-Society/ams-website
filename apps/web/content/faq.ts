@@ -27,7 +27,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     question: "Where are the Ascent 2026 Round 2 results?",
-    answer: "AMS publishes the results of Ascent 2026 Round 2 on its results page. The team implementation round was held on 6 December 2026; the published results distinguish the five directly qualifying teams from the sixth listed team.",
+    answer: "AMS publishes team timing standings for Ascent 2026 Round 2, held on 6 December 2026, on its results page. Participants can check their individual rank and finals selection in the certificate portal using their registered email.",
     links: [{ label: "Ascent Round 2 results and methodology", href: "/ascent/results" }],
   },
   {
