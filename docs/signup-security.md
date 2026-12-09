@@ -126,14 +126,27 @@ checks do not eliminate public invocation costs or constitute a billing cap.
 
 ## Deployment
 
-The production intake page and backend are configured and working as of
-9 December 2026. The confirmation/management/mail-worker lifecycle in this change
-is not deployed. Automatic approval review rejected transferring the existing
-email-provider credential into Firebase Secret Manager; explicit approval is
-required for that credential transfer. No production sender access or lifecycle
-deployment is claimed. Current intake behavior remains in service.
+Production signup intake is configured and working. The email lifecycle is
+implemented locally but is not active. No new functions have been deployed;
+production still collects requests without sending confirmation emails.
 
-After approved secret provisioning, deploy Firestore rules/indexes and the mail
+The user approved secret provisioning. The independent signing secret was created
+and the existing provider key was copied into `UPDATES_RESEND_API_KEY`. A send
+attempt from `amshq.in` then returned HTTP 403: "This API key is not authorized to
+send emails from amshq.in". No email was sent. The newly copied provider secret
+version 1 was disabled and temporary credential files were removed. Management-only
+deployment also stopped at CLI preflight: Firebase validates all declared secrets,
+including the disabled latest provider version, even for that targeted deploy.
+
+The remaining requirement is a new Resend key with **Sending access scoped to
+amshq.in**, added as a new enabled `UPDATES_RESEND_API_KEY` secret version. The
+Titan MX/SPF records and Resend DKIM/paired CNAME records are already present;
+no DNS changes are needed for this blocker. Set
+`UPDATES_FROM_EMAIL="AMS <team@amshq.in>"` in the ignored
+`functions/.env.PROJECT` deployment file even though the code supplies the same
+default, so noninteractive Firebase deployment can resolve the parameter.
+
+After the correctly scoped provider key is provisioned, deploy Firestore rules/indexes and the mail
 worker plus management function first, then deploy the signup function. This
 installs the outbox consumer before any new mail jobs are created. Publish the
 matching static website only after backend activation. Verify delivery and

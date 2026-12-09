@@ -6,14 +6,25 @@ rendered. Signup, explicit subscription management, and the email delivery worke
 
 ## Current release state: 9 December 2026
 
-Production signup intake is configured and working. The email lifecycle described
-below is implemented locally but has not been deployed. Production currently
-collects requests; it must not be represented as sending confirmation emails yet.
-Automatic approval review rejected transferring the existing email-provider
-credential into the new Firebase Secret Manager secret. Explicit approval of
-that credential transfer is the remaining provisioning gate; no credential was
-copied, weakened, or committed as a workaround. Deploy the backend and frontend
-as a coordinated release only after the required secrets are provisioned.
+Production signup intake is configured and working. The email lifecycle is
+implemented locally but is not active. No new functions have been deployed;
+production still collects requests without sending confirmation emails.
+
+The user approved secret provisioning. The independent signing secret was created
+and the existing provider key was copied into `UPDATES_RESEND_API_KEY`. A send
+attempt from `amshq.in` then returned HTTP 403: "This API key is not authorized to
+send emails from amshq.in". No email was sent. The newly copied provider secret
+version 1 was disabled and temporary credential files were removed. Management-only
+deployment also stopped at CLI preflight: Firebase validates all declared secrets,
+including the disabled latest provider version, even for that targeted deploy.
+
+The remaining requirement is a new Resend key with **Sending access scoped to
+amshq.in**, added as a new enabled `UPDATES_RESEND_API_KEY` secret version. The
+Titan MX/SPF records and Resend DKIM/paired CNAME records are already present;
+no DNS changes are needed for this blocker. Set
+`UPDATES_FROM_EMAIL="AMS <team@amshq.in>"` in the ignored
+`functions/.env.PROJECT` deployment file even though the code supplies the same
+default, so noninteractive Firebase deployment can resolve the parameter.
 
 ## 1. Paste your Firebase web configuration
 
@@ -64,7 +75,7 @@ server-side rate-limit secret, then enter it when prompted by:
 
 ```sh
 firebase functions:secrets:set UPDATES_RATE_LIMIT_KEY
-# After explicit approval of provider-credential provisioning:
+# Use a Sending-access provider key scoped to amshq.in:
 firebase functions:secrets:set UPDATES_LINK_KEY
 firebase functions:secrets:set UPDATES_RESEND_API_KEY
 firebase deploy --only firestore:rules,firestore:indexes
@@ -145,8 +156,9 @@ removes remaining job records after seven days. An unsubscribe cannot retract an
 email already in flight. Sender failures must be monitored without logging
 addresses, tokens, or provider response bodies.
 
-Before release, provision `UPDATES_LINK_KEY` (independent random signing secret)
-and `UPDATES_RESEND_API_KEY` in Secret Manager. Keep them out of public web
+Before release, ensure `UPDATES_LINK_KEY` (already provisioned signing secret)
+and an enabled, correctly scoped `UPDATES_RESEND_API_KEY` version exist in Secret
+Manager. Keep them out of public web
 configuration. `UPDATES_FROM_EMAIL` must use an approved, provider-verified sender;
 the current configured default is `AMS <team@amshq.in>`. Deploy
 `subscribeToUpdates`, `manageUpdates`, `deliverUpdateEmail`, Firestore rules and
