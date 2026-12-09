@@ -6,7 +6,7 @@ const valid = { name: "Asha", email: "asha@example.com", topic: "derive", consen
 async function invoke(options = {}) {
   const result = { code: 200, headers: {} };
   const res = { set(k, v) { result.headers[k] = v; return this; }, status(code) { result.code = code; return this; }, json(body) { result.body = body; return this; } };
-  await createSignupHandler({ save: async () => {}, allowedOrigins: ["https://amshq.in"], ...options })({ get: () => "https://amshq.in", is: () => true, method: "POST", body: options.body ?? valid, rawBody: { length: 200 }, ip: "127.0.0.1" }, res);
+  await createSignupHandler({ save: async () => {}, allowedOrigins: ["https://amshq.in"], verifyAttestation: async () => true, ...options })({ get: () => "https://amshq.in", is: () => true, method: "POST", body: options.body ?? valid, rawBody: { length: 200 }, ip: "127.0.0.1" }, res);
   return result;
 }
 
@@ -24,7 +24,7 @@ test("rejects malformed local parts, domains, controls and oversized input", () 
 });
 test("attestation must finish before storage and failures never write", async () => {
   const calls = [];
-  const good = await invoke({ verifyAttestation: async () => { calls.push("verify"); }, save: async () => { calls.push("save"); } });
+  const good = await invoke({ verifyAttestation: async () => { calls.push("verify"); return true; }, save: async () => { calls.push("save"); } });
   assert.deepEqual(calls, ["verify", "save"]);
   assert.equal(good.code, 200);
   for (const verifyAttestation of [async () => false, async () => { throw new Error("private SDK details"); }, async () => { throw null; }]) {

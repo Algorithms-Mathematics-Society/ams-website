@@ -5,7 +5,7 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-export function createSignupStore({ db, Timestamp, rateLimitKey, now = () => Date.now(), limits = {} }) {
+export function createSignupStore({ db, Timestamp, rateLimitKey, now = () => Date.now(), limits = {}, prepareConfirmation }) {
   const cap = { ...DEFAULT_LIMITS, ...limits };
   for (const value of Object.values(cap)) {
     if (!Number.isSafeInteger(value) || value < 1) throw new Error("Signup limits must be positive integers");
@@ -43,12 +43,22 @@ export function createSignupStore({ db, Timestamp, rateLimitKey, now = () => Dat
       tx.set(burst, { count: minuteCount + 1, expiresAt: Timestamp.fromMillis((minute + 2) * MINUTE) });
       tx.set(hourly, { count: hourCount + 1, expiresAt: Timestamp.fromMillis((hour + 2) * HOUR) });
       tx.set(daily, { count: dayCount + 1, expiresAt: Timestamp.fromMillis((day + 2) * DAY) });
-      // A public request cannot change preferences or reactivate a removed subscriber.
-      if (!existing.exists) {
-        tx.create(subscriber, {
-          ...signup, status: "requested", emailVerified: false,
-          createdAt: Timestamp.fromMillis(time), consentAt: Timestamp.fromMillis(time), source: "ams-website",
+      const original = existing.exists ? existing.data() : {
+        ...signup, status: "requested", emailVerified: false,
+        createdAt: Timestamp.fromMillis(time), consentAt: Timestamp.fromMillis(time), source: "ams-website",
+      };
+      // Public repeats preserve identity and preferences. Only an ownership email
+      // is eligible for refresh; suppressed records are never reactivated.
+      const eligible = ["requested", "subscribed"].includes(original.status)
+        && (!Number.isFinite(original.lastMailAt) || time - original.lastMailAt >= 3600_000);
+      if (prepareConfirmation && eligible) {
+        const prepared = prepareConfirmation({ id: emailId, subscriber: original, time });
+        tx.set(subscriber, prepared.subscriber);
+        tx.create(db.collection("updateMailJobs").doc(prepared.jobId), {
+          ...prepared.job, expiresAt: Timestamp.fromMillis(time + 7 * DAY),
         });
+      } else if (!existing.exists) {
+        tx.create(subscriber, original);
       }
     }, { maxAttempts: 3 });
   };

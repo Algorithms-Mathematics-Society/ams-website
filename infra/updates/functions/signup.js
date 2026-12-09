@@ -31,7 +31,7 @@ export function validateSignup(body) {
 }
 
 // Production must supply attestation verification; injection permits isolated tests.
-export function createSignupHandler({ save, allowedOrigins, verifyAttestation = async () => {} }) {
+export function createSignupHandler({ save, allowedOrigins, verifyAttestation = async () => false }) {
   return async (req, res) => {
     res.set("Cache-Control", "no-store");
     res.set("X-Content-Type-Options", "nosniff");
@@ -44,7 +44,7 @@ export function createSignupHandler({ save, allowedOrigins, verifyAttestation = 
     const signup = validateSignup(req.body);
     if (!signup) return res.status(400).json({ error: "invalid_request" });
     try {
-      if (await verifyAttestation(req) === false) throw new Error("Unverified");
+      if (await verifyAttestation(req) !== true) throw new Error("Unverified");
     } catch {
       return res.status(403).json({ error: "verification_failed" });
     }

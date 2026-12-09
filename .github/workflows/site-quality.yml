@@ -27,3 +27,20 @@ jobs:
       - run: pnpm build
       - name: Validate rendered metadata, identities, links, and sitemap
         run: pnpm --filter web check:seo
+
+  updates-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: infra/updates/functions/package-lock.json
+      - name: Install locked updates backend dependencies
+        working-directory: infra/updates/functions
+        run: npm ci
+      - name: Validate updates signup, ownership links, and email delivery
+        working-directory: infra/updates/functions
+        run: npm test

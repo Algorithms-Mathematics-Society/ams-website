@@ -7,7 +7,7 @@
     "node": "22"
   },
   "scripts": {
-    "test": "node --test signup.test.js handler.test.js store.test.js attestation.test.js"
+    "test": "node --test signup.test.js handler.test.js store.test.js attestation.test.js lifecycle.test.js mail-worker.test.js"
   },
   "dependencies": {
     "firebase-admin": "^14.5.0",
