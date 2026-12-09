@@ -16,7 +16,7 @@ test("rejects invalid input, bots, missing consent and unknown versions", () => 
 async function invoke({ save = async () => {}, origin = "https://www.amshq.in", method = "POST", body = valid, size = 100, json = true } = {}) {
   const result = { code: 200, headers: {} };
   const res = { set(k, v) { result.headers[k] = v; return this; }, status(code) { result.code = code; return this; }, json(body) { result.body = body; return this; } };
-  await createSignupHandler({ save, allowedOrigins: ["https://www.amshq.in"] })({ get: () => origin, is: () => json, method, body, rawBody: { length: size }, ip: "127.0.0.1" }, res);
+  await createSignupHandler({ save, allowedOrigins: ["https://www.amshq.in"], verifyAttestation: async () => true })({ get: () => origin, is: () => json, method, body, rawBody: { length: size }, ip: "127.0.0.1" }, res);
   return result;
 }
 test("only acknowledges persistence success", async () => {

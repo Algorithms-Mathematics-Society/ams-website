@@ -16,6 +16,17 @@
       "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": []
+    },
+    {
+      "collectionGroup": "updateMailJobs",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "updateMailJobs",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
     }
   ]
 }

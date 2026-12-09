@@ -1,6 +1,6 @@
 # Competition updates: design and security review
 
-Reviewed with independent security and storage agents on 1 November 2026.
+Originally reviewed on 1 November 2026; lifecycle implementation reviewed on 9 December 2026. Production intake is working. The new email lifecycle is prepared locally and has not been deployed.
 
 ## Visitor journey
 
@@ -24,8 +24,10 @@ and fewer surprises, not proven psychological conversion gains.
 3. Mandatory App Check verification for the configured website app, using consumed
    limited-use tokens. Missing, invalid, replayed, or other-app tokens fail closed.
 4. Atomic Firestore quotas: 5/IP/minute, 20/IP/hour, 1,000 admissions/UTC day.
-5. Direct lookup by SHA-256 of trimmed lower-case email. Transactional create only
-   when absent. Existing preferences and suppression records cannot be overwritten.
+5. Direct lookup by SHA-256 of trimmed lower-case email. Create the request and
+   an immutable email outbox job transactionally. Repeat requests may queue a
+   confirmation or management email after a one-hour cooldown, without overwriting
+   identity, consent, preferences, or suppression.
 6. Generic acknowledgement after commit. No email address membership disclosure
    through different duplicate status responses, including at the daily cap.
 
@@ -48,8 +50,9 @@ independent of subscriber count, not a guarantee of constant wall-clock latency.
 
 | Outcome | Reads | Committed writes |
 | --- | ---: | ---: |
-| New subscriber | 4 | 4 |
-| Existing or suppressed subscriber | 4 | 3 |
+| New subscriber plus outbox job | 4 | 5 |
+| Eligible pending/subscribed email refresh | 4 | 5 |
+| Duplicate during cooldown or suppressed subscriber | 4 | 3 |
 | Minute quota rejection | 1 | 0 |
 | Hour quota rejection | 2 | 0 |
 | Daily quota rejection | 3 | 0 |
@@ -74,31 +77,87 @@ intake over throughput; it is a contention point suitable for this small list.
   Raise limits based on observed demand, not automatically under attack.
 - reCAPTCHA scripts load only on interaction. Browser privacy tools or low scores
   can reject legitimate visitors; provide the visible contact alternative.
-- Requests remain `emailVerified: false`. Do not send campaigns before ownership
-  confirmation, signed unsubscribe, retention policy, and sender setup exist.
+- New requests remain `emailVerified: false` until explicit confirmation. Only
+  subscribed, verified and non-suppressed records may receive campaigns. The
+  lifecycle sends transactional ownership/management messages only; bulk campaign
+  sending is not implemented by this change. Set an operational retention policy.
 - Direct hash IDs do not encrypt email addresses. Restrict administrator access;
   keep exports private. A full account compromise is outside these request guards.
 - Database remains US multi-region nam5; function is Mumbai asia-south1. This
   adds network latency. Review residency before storing more data if required.
 
+## Ownership links and delivery
+
+Capabilities are HMAC-signed, purpose-bound, expiring tokens with a per-record
+nonce. Confirmation expires after 48 hours, management after 30 days. Inspection
+reads only; confirmation requires a valid confirmation-purpose token and consumes
+its nonce. Preference changes require verified subscription and a management
+capability. Pending management capabilities can remove a request, never activate
+it. Suppression removes name, email, preferences and capability nonces while
+retaining the hashed suppression record. Public signup cannot undo it.
+
+The private `/updates/manage` route accepts the token from a fragment, removes it
+from browser history immediately, and retains it only in component memory. It
+sets noindex and no-referrer, has no third-party scripts, and is absent from the
+sitemap. Reloading requires reopening an email link. If confirmation succeeds but
+the response is lost, the original email's separate management link still works;
+confirmation replay itself is rejected. The UI explicitly describes this recovery.
+The handler accepts only trusted-origin JSON POSTs; opening an email or a scanner
+GET cannot change state. Origin checking is not authentication: possession of the
+capability is the authorization. Avoid forwarding these links.
+
+A Firestore outbox is created atomically with the eligible signup. Provider calls
+occur only after commit, outside transaction retries. The delivery worker claims
+a 90-second lease, checks current suppression and nonce, and uses a stable Resend
+idempotency key. It stops after 23 hours or 30 attempts, within the provider's
+24-hour idempotency window. Transient failures retry; permanent rejection stops.
+Terminal jobs remove recipient, body and links, and job TTL is seven days. No
+provider body, email address or token is logged. Provider acceptance does not
+prove inbox delivery; an already in-flight email cannot be recalled on unsubscribe.
+Monitoring terminal failure counts and inbox deliverability remains operational work.
+
+Signing and email-provider credentials are separate Secret Manager secrets:
+`UPDATES_LINK_KEY` and `UPDATES_RESEND_API_KEY`. Never put them in NEXT_PUBLIC
+configuration. Sender identity must be approved and verified with the provider.
+The existing quota secret and App Check requirements remain in force for signup.
+The management endpoint uses signed capabilities instead of App Check, avoiding
+third-party verification on ownership links. Bounded instances and capability
+checks do not eliminate public invocation costs or constitute a billing cap.
+
 ## Deployment
 
-Backend enforcement is deployed. `NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` was
-added to the ignored `vercel-env.txt` and local environment. Copy the new setting
-to Vercel Production and deploy the updated code. The public /updates route was
-still 404 at review, so environment changes alone have not published this feature.
-The page shows a contact alternative if the required browser key is missing.
-Preview domains are not allowed by default. Localhost uses the Firebase emulator.
+Production signup intake is configured and working. The email lifecycle is
+implemented locally but is not active. No new functions have been deployed;
+production still collects requests without sending confirmation emails.
 
-The backend's ignored `.env.ams-main-856a1` sets UPDATES_APP_ID; this is the public
-Firebase web app ID, not a secret. Future deployment machines must supply it.
-No runtime request can turn verification off. Redeploy with:
+The user approved secret provisioning. The independent signing secret was created
+and the existing provider key was copied into `UPDATES_RESEND_API_KEY`. A send
+attempt from `amshq.in` then returned HTTP 403: "This API key is not authorized to
+send emails from amshq.in". No email was sent. The newly copied provider secret
+version 1 was disabled and temporary credential files were removed. Management-only
+deployment also stopped at CLI preflight: Firebase validates all declared secrets,
+including the disabled latest provider version, even for that targeted deploy.
 
-```sh
-firebase deploy --only firestore:indexes,functions:ams-updates --project ams-main-856a1 --account ams.official2026@gmail.com
-```
+The remaining requirement is a new Resend key with **Sending access scoped to
+amshq.in**, added as a new enabled `UPDATES_RESEND_API_KEY` secret version. The
+Titan MX/SPF records and Resend DKIM/paired CNAME records are already present;
+no DNS changes are needed for this blocker. Set
+`UPDATES_FROM_EMAIL="AMS <team@amshq.in>"` in the ignored
+`functions/.env.PROJECT` deployment file even though the code supplies the same
+default, so noninteractive Firebase deployment can resolve the parameter.
 
-## Evidence
+After the correctly scoped provider key is provisioned, deploy Firestore rules/indexes and the mail
+worker plus management function first, then deploy the signup function. This
+installs the outbox consumer before any new mail jobs are created. Publish the
+matching static website only after backend activation. Verify delivery and
+the complete lifecycle with an operator-controlled address. Do not deploy frontend
+confirmation promises ahead of the working sender. Keep `/updates/manage` out of
+the sitemap, and use the Firebase-project-derived management endpoint. Preview
+domains are not allowed by default; local browser tests must mock the management
+endpoint or use an explicitly configured test environment, never weaken production
+origin or App Check checks. No runtime request can disable signup verification.
+
+## Historical intake evidence
 
 - 20 backend unit tests passed: validation, attestation order, replay/app-ID
   rejection, immutable suppression, duplicate preservation, quota boundaries,
@@ -125,3 +184,20 @@ Final local Lighthouse spot-check: performance 96, accessibility 100, CLS 0,
 LCP 2.7s. No reCAPTCHA or App Check network requests occurred before interaction.
 The repository's 2.0s LCP target remains unmet; this lab check is not a field INP
 or complete transfer-budget certification.
+
+## Lifecycle regression coverage
+
+The updates backend runs `npm ci` and `npm test` in a separate Node 22 Site quality
+CI job. Tests exercise expiry/tampering, confirm replay and concurrent requests,
+read-only inspection, immutable duplicate preferences, suppression, email cooldown,
+outbox creation, transient/permanent delivery failures, and provider idempotency.
+Website lint/typecheck and responsive mocked-browser checks supplement these
+backend tests. Mocked success is not evidence of production sender provisioning
+or email delivery; the approved deployment needs an end-to-end delivery check.
+
+Local lifecycle verification on 9 December 2026 passed: 40 backend unit tests,
+two real Firestore emulator integration tests, browser confirmation/preferences/
+unsubscribe and error recovery, and responsive checks at 320/375/768/1024/1440px.
+The browser used mocked HTTP responses; the emulator used a mocked sender.
+Website lint, typecheck, build, 85 regression tests and SEO checks also passed.
+No live confirmation email was sent by this verification.

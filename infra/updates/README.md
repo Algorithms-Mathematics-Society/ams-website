@@ -2,7 +2,29 @@
 
 This is an isolated email-interest list. It does not connect to contest accounts,
 registrations, resumes, or assessment data. The marketing site stays statically
-rendered. Only the signup function writes to Firestore.
+rendered. Signup, explicit subscription management, and the email delivery worker write to private Firestore collections.
+
+## Current release state: 9 December 2026
+
+Production signup intake is configured and working. The email lifecycle is
+implemented locally but is not active. No new functions have been deployed;
+production still collects requests without sending confirmation emails.
+
+The user approved secret provisioning. The independent signing secret was created
+and the existing provider key was copied into `UPDATES_RESEND_API_KEY`. A send
+attempt from `amshq.in` then returned HTTP 403: "This API key is not authorized to
+send emails from amshq.in". No email was sent. The newly copied provider secret
+version 1 was disabled and temporary credential files were removed. Management-only
+deployment also stopped at CLI preflight: Firebase validates all declared secrets,
+including the disabled latest provider version, even for that targeted deploy.
+
+The remaining requirement is a new Resend key with **Sending access scoped to
+amshq.in**, added as a new enabled `UPDATES_RESEND_API_KEY` secret version. The
+Titan MX/SPF records and Resend DKIM/paired CNAME records are already present;
+no DNS changes are needed for this blocker. Set
+`UPDATES_FROM_EMAIL="AMS <team@amshq.in>"` in the ignored
+`functions/.env.PROJECT` deployment file even though the code supplies the same
+default, so noninteractive Firebase deployment can resolve the parameter.
 
 ## 1. Paste your Firebase web configuration
 
@@ -53,7 +75,13 @@ server-side rate-limit secret, then enter it when prompted by:
 
 ```sh
 firebase functions:secrets:set UPDATES_RATE_LIMIT_KEY
-firebase deploy --only firestore:rules,firestore:indexes,functions:ams-updates
+# Use a Sending-access provider key scoped to amshq.in:
+firebase functions:secrets:set UPDATES_LINK_KEY
+firebase functions:secrets:set UPDATES_RESEND_API_KEY
+firebase deploy --only firestore:rules,firestore:indexes
+# Install the consumer before signup can create mail jobs.
+firebase deploy --only functions:ams-updates:deliverUpdateEmail,functions:ams-updates:manageUpdates
+firebase deploy --only functions:ams-updates:subscribeToUpdates
 ```
 
 The secret is not one of the web app values and must not go into a NEXT_PUBLIC
@@ -75,9 +103,9 @@ CORS/origin checks constrain browser use; they are not bot authentication.
 1. Deploy the function and private Firestore rules to the new project.
 2. Set the web app values in the website's build environment and rebuild.
 3. Open `/updates?topic=derive`. Submit an address you control with consent.
-4. Check that one `updateSubscribers` document exists and the UI confirms saving.
+4. Check that one `updateSubscribers` document and one outbox job exist; the UI asks you to check your inbox. Confirm using an address you control.
 5. Submit again. There should still be one document; existing preferences remain.
-6. Check removal-request handling with the team mailbox owner.
+6. Verify explicit confirmation, preferences, and unsubscribe. Repeated public signup must not reactivate suppression. Check email fallback with the team mailbox owner.
 
 Until configured, `/updates` shows a working mailto contact option rather than a
 form that cannot save. Errors, timeouts, and 429 responses keep entered values.
@@ -92,12 +120,56 @@ university, browser fingerprint, or contest identity. These requests are not
 verified mailing recipients yet. Duplicate requests do not reveal an existing
 subscription, overwrite preferences, or reactivate a suppressed record.
 
-This feature collects requests only. It does not send email or verify email
-ownership. Before campaigns, connect a sending provider, verify ownership through
-a confirmation email, and implement token-based unsubscribe/preferences links.
-Only send campaigns to confirmed recipients, with unsubscribe in every message.
-Until then, removal and corrections are handled through `team@amshq.in`, as stated
-on the form. Agree an internal retention period and remove unused requests.
+The new lifecycle adds an immutable private `updateMailJobs` outbox in the same
+transaction as signup. After commit, `deliverUpdateEmail` sends through Resend.
+The browser gets a generic acknowledgement of the saved request, never a promise
+that the email has arrived. Public signup repeats preserve identity, original
+consent and preferences. Pending recipients may request another confirmation;
+subscribed recipients may request a management link. Both have a one-hour email
+cooldown. Suppressed recipients receive no new mail and are never reactivated by
+public signup. Existing requested records are not mailed in bulk on deployment:
+a new signup request is required.
+
+Confirmation links expire after 48 hours; management links after 30 days. Links
+contain a signed capability token in the URL fragment, not the email or name.
+`/updates/manage` immediately removes the fragment and holds the token only in
+memory. The page is noindex, excluded from the sitemap, and uses no-referrer.
+Opening it only inspects the record; confirmation, preference changes and
+unsubscribe require explicit actions. Reloading the page requires reopening the
+email link. A pending management link permits removal but cannot confirm; use
+the separate confirmation link. Confirmation consumes its nonce and returns a
+management token. Old confirmation links cannot revive a suppressed record.
+
+`manageUpdates` accepts trusted-origin JSON POST requests:
+`{action: "inspect" | "confirm" | "preferences" | "unsubscribe", token, topic?}`.
+Preferences accept `ascent`, `derive`, or `both`. Responses contain `status` and,
+where appropriate, `topics`, `purpose`, or a replacement `token`. Invalid/expired
+links produce `invalid_link`/`expired_link`; GET never mutates. The capability
+proves access to the emailed link, not personal identity. No App Check or
+third-party script is needed on this private management route.
+
+The worker uses a transaction lease and a stable provider idempotency key. It
+rechecks suppression before claiming delivery, retries transient failures, and
+stops after 23 hours or 30 attempts. Provider acceptance is not proof of inbox
+delivery. Terminal jobs remove recipients, bodies, and capability links; TTL
+removes remaining job records after seven days. An unsubscribe cannot retract an
+email already in flight. Sender failures must be monitored without logging
+addresses, tokens, or provider response bodies.
+
+Before release, ensure `UPDATES_LINK_KEY` (already provisioned signing secret)
+and an enabled, correctly scoped `UPDATES_RESEND_API_KEY` version exist in Secret
+Manager. Keep them out of public web
+configuration. `UPDATES_FROM_EMAIL` must use an approved, provider-verified sender;
+the current configured default is `AMS <team@amshq.in>`. Deploy
+`subscribeToUpdates`, `manageUpdates`, `deliverUpdateEmail`, Firestore rules and
+indexes, then the matching website. The management endpoint is derived from the
+configured Firebase project in `asia-south1`; no URL parameter can override it.
+
+Only confirmed, non-suppressed recipients may receive future campaigns. Campaign
+composition/scheduling and bulk sending are separate from these transactional
+confirmation and management emails. Every future campaign must include a usable
+unsubscribe link. Agree an internal retention period for unused requests; manual
+help remains available at `team@amshq.in`.
 
 When suppressing a subscriber, clear their name/email/topics and retain the
 hashed document ID with `status: suppressed`; a public signup cannot restore it.
@@ -119,10 +191,12 @@ npm --prefix functions test
 ```
 
 For real local persistence tests, install Java 21 and use the Firebase emulator.
-Create `functions/.secret.local` (ignored) with a dummy emulator-only value:
+Create `functions/.secret.local` (ignored) with dummy emulator-only values:
 
 ```text
 UPDATES_RATE_LIMIT_KEY=local-emulator-only-not-a-production-secret
+UPDATES_LINK_KEY=local-emulator-only-link-secret-at-least-32-characters
+UPDATES_RESEND_API_KEY=local-emulator-only-not-a-provider-credential
 ```
 
 ```sh
@@ -144,7 +218,7 @@ References: [Firebase HTTP functions](https://firebase.google.com/docs/functions
 [deployment setup](https://firebase.google.com/docs/functions/get-started), and
 [Firestore TTL](https://firebase.google.com/docs/firestore/ttl).
 
-## Deployment status: 1 November 2026
+## Historical deployment status: 1 November 2026
 
 Account: `ams.official2026@gmail.com`. Project: `ams-main-856a1`.
 Firestore is enabled and deny-all client access rules are deployed. The CLI
@@ -171,7 +245,7 @@ Localhost browser testing uses the emulator, not the live function. Set the web
 configuration in the production website hosting environment and rebuild/deploy
 that website separately; this Firebase deployment did not publish the website.
 
-## Security hardening follow-up
+## Historical security hardening follow-up
 
 App Check/reCAPTCHA Enterprise and replay protection are now mandatory on the live
 function. The new public site key is in `vercel-env.txt`; copy it into Vercel and
@@ -179,6 +253,9 @@ deploy the updated website. See [security review](../../docs/signup-security.md)
 for exact lookup bounds, test evidence, safeguards, and remaining limitations.
 For emulator tests, set `UPDATES_APP_ID=emulator-app` in
 `functions/.env.demo-ams-updates` (ignored).
+
+The dummy provider key does not send email. Unit tests inject a mocked sender;
+do not load a production provider credential into the emulator for this check.
 
 ## Local preview says verification failed
 
@@ -201,3 +278,21 @@ These signups go to local test storage, not the live email list. Leave the endpo
 override blank in Vercel. The local HTTP override is rejected in production builds.
 To join the real list, use `https://www.amshq.in/updates` instead. In development,
 verification exceptions log only the SDK error code, never email or token values.
+
+## Lifecycle verification and CI
+
+Run `npm ci && npm test` in `infra/updates/functions`. Site quality CI includes a
+separate Node 22 job for these tests, alongside the Node 24 static website checks.
+Tests cover signed-link expiry and tampering, confirmation replay, read-only
+inspection, immutable duplicate preferences, suppression, resend cooldown,
+transactional outbox creation, delivery retries, and provider idempotency.
+Mocked provider/browser checks do not establish live email deliverability. After
+approved deployment, test the full flow using an address controlled by the
+operator, then remove synthetic data and verify the result.
+
+Verified locally on 9 December 2026: 40 backend unit tests, two Firestore emulator
+integration tests, and browser confirmation/preferences/unsubscribe flows passed.
+Browser checks also covered read-only opening, token removal from the address bar,
+pending management links, expired/missing links, retry, and five widths from 320
+to 1440 pixels. Website lint, typecheck, production build, 85 existing tests and
+the 16-page SEO check passed. Provider delivery remains unverified.
