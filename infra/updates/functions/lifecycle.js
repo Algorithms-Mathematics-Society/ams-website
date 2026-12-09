@@ -32,7 +32,7 @@ export function createTokens({ key, now = () => Date.now() }) {
     },
   };
 }
-export function createConfirmation({ tokens, from = () => 'AMS <team@amsderive.in>' }) {
+export function createConfirmation({ tokens, from = () => 'AMS <team@amshq.in>' }) {
   return ({ id, subscriber, time }) => {
     const confirmationNonce = subscriber.confirmationNonce || nonce();
     const managementNonce = subscriber.managementNonce || nonce();

@@ -15,7 +15,7 @@ const appId = defineString("UPDATES_APP_ID", { default: "" });
 const rateLimitKey = defineSecret("UPDATES_RATE_LIMIT_KEY");
 const linkKey = defineSecret("UPDATES_LINK_KEY");
 const resendKey = defineSecret("UPDATES_RESEND_API_KEY");
-const fromEmail = defineString("UPDATES_FROM_EMAIL", { default: "AMS <team@amsderive.in>" });
+const fromEmail = defineString("UPDATES_FROM_EMAIL", { default: "AMS <team@amshq.in>" });
 const tokens = createTokens({ key: () => linkKey.value() });
 const origins = ["https://www.amshq.in", "https://amshq.in"];
 if (process.env.FUNCTIONS_EMULATOR === "true") origins.push("http://localhost:3100", "http://localhost:3108");

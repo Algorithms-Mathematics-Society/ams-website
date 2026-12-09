@@ -148,7 +148,7 @@ addresses, tokens, or provider response bodies.
 Before release, provision `UPDATES_LINK_KEY` (independent random signing secret)
 and `UPDATES_RESEND_API_KEY` in Secret Manager. Keep them out of public web
 configuration. `UPDATES_FROM_EMAIL` must use an approved, provider-verified sender;
-the current configured default is `AMS <team@amsderive.in>`. Deploy
+the current configured default is `AMS <team@amshq.in>`. Deploy
 `subscribeToUpdates`, `manageUpdates`, `deliverUpdateEmail`, Firestore rules and
 indexes, then the matching website. The management endpoint is derived from the
 configured Firebase project in `asia-south1`; no URL parameter can override it.
