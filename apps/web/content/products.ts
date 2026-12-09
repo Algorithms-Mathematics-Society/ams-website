@@ -35,7 +35,7 @@ export const PRODUCTS = [
     name: "Ascent",
     classification: "National systems contest",
     purpose: "Write and optimize C++ where execution time, memory use, and implementation choices matter.",
-    evidence: "C++ · Optimization · Performance engineering",
+    evidence: "Round 2 results available · Finals at IIT Bombay on 20 December 2026",
     href: "/ascent",
   },
   {

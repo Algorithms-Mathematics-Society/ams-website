@@ -19,12 +19,15 @@ Key facts:
   (QRT) was the Convergence Partner of its finals. These relationships are
   specific to Derive '26.
 - Ascent is the AMS C++ performance competition. Its format moves from an
-  individual online qualifier to team optimization at partner campuses and
-  an on-site codebase finale. Registration for the 2026 edition is closed. Existing applicants can check
-  https://ascent.amshq.in/register/status. Following disruption to the 24 October attempt, the rescheduled qualifier
-  was held on 1 November 2026, confirmed by the AMS organizer. Round 2 was held on 6 December 2026; results and methodology are published at https://www.amshq.in/ascent/results. The final is planned for
-  20 December 2026 in Mumbai; the final date and venue are tentative. The contest
-  platform publishes the current schedule and entry requirements.
+  individual online qualifier to online team implementation and an on-site
+  codebase finale. Registration for 2026 is closed. Following disruption to the
+  24 October attempt, the rescheduled qualifier was held on 1 November 2026.
+  Round 2 took place online in AMS Access on 6 December; team standings are at
+  https://ascent.amshq.in/results/round-2. Participants use their registered email
+  and an emailed code at https://ascent.amshq.in/certificate to view individual
+  results, finals selection, and available certificates. Finals take place on
+  20 December 2026 at IIT Bombay. Attendance is by invitation;
+  a certificate alone does not confirm a finals place.
 - Access is the AMS proctored assessment platform. It uses a desktop
   application with pre-session readiness checks and session audit records.
   Firms can discuss question sets, scoring, proctoring, and reporting with
@@ -58,8 +61,9 @@ Key facts:
 - [Derive](https://www.amshq.in/derive): the quantitative reasoning contest and 2026 edition
 - [Derive partners](https://www.amshq.in/derive#partners): the 2026 event partnerships
 - [Ascent](https://www.amshq.in/ascent): the C++ performance competition
-- [Ascent Round 2 results](https://www.amshq.in/ascent/results): final standings from the team implementation round held 6 December 2026
-- [Ascent entry status](https://ascent.amshq.in/register/status): check an existing application
+- [Ascent Round 2 results](https://www.amshq.in/ascent/results): team timing standings from 6 December 2026
+- [Ascent results and certificates](https://ascent.amshq.in/certificate): sign in for individual results and available certificates
+- [Ascent Round 2 team standings](https://ascent.amshq.in/results/round-2): public team timing results
 - [Partnerships](https://www.amshq.in/access): Ascent and Derive sponsorships, followed by hiring assessments
 - [FAQ](https://www.amshq.in/faq): answers for participants and firms
 - [Gallery](https://www.amshq.in/gallery): photographs from Derive '26 at IIT Bombay
@@ -76,7 +80,7 @@ Key facts:
 ## Related properties
 
 - [Derive 2026 rules](https://amsderive.in/rules): eligibility and rules for the 2026 edition
-- [Ascent competition](https://ascent.amshq.in): current format, schedule, and registration
+- [Ascent competition](https://ascent.amshq.in): current results, format, schedule, and finals instructions
 - [AMS Access](https://www.amsaccess.com/): the assessment application
 
 ## Official identity

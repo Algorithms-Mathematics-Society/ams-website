@@ -39,8 +39,8 @@ export const FAQ: FaqItem[] = [
   {
     question: "Is registration open for AMS Ascent 2026?",
     answer:
-      "Registration for Ascent 2026 is closed. Existing applicants can check their entry decision at ascent.amshq.in/register/status. The official competition site publishes the schedule and entrant instructions.",
-    links: [{ label: "Check entry status", href: "https://ascent.amshq.in/register/status" }, { label: "Eligibility and preparation", href: "/ascent" }],
+      "Registration for Ascent 2026 is closed, and Round 2 took place online on 6 December. Participants can view their individual results and certificates using their registered email at ascent.amshq.in/certificate. Finals attendance on 20 December at IIT Bombay is by invitation.",
+    links: [{ label: "Results and certificates", href: "https://ascent.amshq.in/certificate" }, { label: "Finals and participation details", href: "/ascent" }],
   },
   {
     question: "What is AMS Derive?",
@@ -50,9 +50,9 @@ export const FAQ: FaqItem[] = [
   },
   {
     question: "What is AMS Ascent?",
-    links: [{ label: "Ascent dates and registration", href: "/ascent" }],
+    links: [{ label: "Ascent results and finals", href: "/ascent" }],
     answer:
-      "Ascent is AMS's systems engineering contest, covering C++, optimization, and performance engineering. It begins with an individual qualifier, followed by team-based rounds and a planned in-person finale. The Ascent page has schedule and registration details.",
+      "Ascent is AMS's systems engineering contest, covering C++, optimization, and performance engineering. It begins with an individual qualifier, followed by an online team implementation round and an in-person codebase finale. The 2026 finals take place on 20 December at IIT Bombay.",
   },
   {
     question: "What is AMS Access?",

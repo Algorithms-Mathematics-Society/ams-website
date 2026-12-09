@@ -4,12 +4,12 @@ export interface ResultTeam {
   rank: number;
   /** Team name, which is also the constellation it is drawn from. */
   team: string;
-  /** Mean of 100 timed repetitions of the team's best accepted revision. */
+  /** Median of 100 timed repetitions of the team's best accepted revision. */
   milliseconds: number;
   /** Interquartile range of the same 100 repetitions, in milliseconds. */
   spread: number;
   members: readonly string[];
-  /** Through to the finale. The sixth team is listed but not selected. */
+  /** Historical top-five team timing cohort; individual finals selection is separate. */
   qualified: boolean;
 }
 
@@ -19,11 +19,13 @@ export const ASCENT_RESULTS = {
   lede:
     "Ascent Round 2 was a team implementation round held on 6 December 2026. Twenty five teams split one C++ project four ways, and a team was ranked only once all four parts passed the shared integration suite on the team's own code.",
   congratulations:
-    "Congratulations to every team that put a complete project together under the clock, and to the five teams going through to the codebase finale.",
+    "Congratulations to every team that put a complete project together under the clock, and to the selected finalists meeting at IIT Bombay on 20 December 2026.",
   method:
     "Each team's best accepted revision was re-measured after the round over 100 repetitions on identical hardware, against the same input, with the same part substituted for nobody. The figure below each team is the median of those repetitions.",
   qualifiedNote:
-    "Five teams qualify directly. Everyone else who finished a part is considered for individual selection, which is announced separately.",
+    "These standings compare team timings. Check your individual rank and finals selection in the certificate portal using your registered email.",
+  badges: { topFive: "Top-five team timing", individual: "Team timing result" },
+  resultLink: { label: "View my result and certificates", href: "https://ascent.amshq.in/certificate" },
   teams: [
     {
       rank: 1,

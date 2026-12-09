@@ -52,7 +52,7 @@ export const ACCESS_FIRMS = {
       details: [
         { label: "Who takes part", body: "Systems programmers working in C++, optimization, and performance engineering." },
         { label: "The technical work", body: "Algorithm and implementation choices under execution time and memory constraints." },
-        { label: "How it works", body: "An individual qualifier, followed by team implementation and a codebase finale. The final date and Mumbai venue remain tentative." },
+        { label: "How it works", body: "An individual qualifier, followed by an online team round held on 6 December 2026. The codebase finals take place at IIT Bombay on 20 December 2026." },
       ],
       link: { label: "Explore Ascent", href: "/ascent" },
     },

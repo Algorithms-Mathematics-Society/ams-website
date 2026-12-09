@@ -414,11 +414,12 @@ visitors enlarge text or increase spacing.
 The Ascent route is scoped by `data-ascent-page`. Its sections use the neutral
 shell tokens and shared link/button primitives; AscentHero.module.css and
 Ascent.module.css own responsive layouts. The sequence is overview/status,
-skills, rounds, participation details, and entry-status/support actions.
+skills, rounds, participation details, and results/certificate/support actions.
 Use official competition sources for status and dates, and synchronize the FAQ,
-metadata, shared competition action, and llms.txt when these change. Tentative
-finale details must remain labelled. Do not reuse Derive photography as Ascent
-evidence. Hero and closing actions remain server-rendered links.
+metadata, shared competition action, and llms.txt when these change. The 2026
+finals are confirmed for 20 December at IIT Bombay; do not
+confuse a certificate or team standing with an individual finals invitation.
+Do not reuse Derive photography as Ascent evidence. Hero and closing actions remain server-rendered links.
 
 ## Derive neutral archive
 

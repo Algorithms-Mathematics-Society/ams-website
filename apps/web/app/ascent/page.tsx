@@ -8,7 +8,7 @@ import { AscentStandard } from "@/components/sections/ascent/AscentStandard";
 export const metadata = createPageMetadata({
   title: "Ascent: the C++ performance competition",
   description:
-    "Explore the Ascent C++ performance competition, its three rounds, syllabus, and entry requirements. Registration for the 2026 edition is closed.",
+    "Ascent 2026 Round 2 results are available. Find results, certificates, and details of the 20 December finals at IIT Bombay.",
   path: "/ascent",
 });
 

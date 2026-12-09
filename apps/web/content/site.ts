@@ -44,8 +44,8 @@ export const HEADER_ACTION = {
 
 /** Primary CTA. Links out to the contest platform, never into this repo. */
 export const COMPETE_LINK: NavLink = {
-  label: "Check Ascent entry status",
-  href: "https://ascent.amshq.in/register/status",
+  label: "View Ascent results",
+  href: "https://ascent.amshq.in/certificate",
 };
 
 export const FOOTER_COLUMNS: Array<{ heading: string; links: NavLink[] }> = [

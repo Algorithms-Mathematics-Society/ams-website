@@ -5,7 +5,7 @@ import { ResultsIntro } from "@/components/sections/ascent/ResultsIntro";
 export const metadata = createPageMetadata({
   title: "Ascent 2026 Round 2 results",
   description:
-    "Final standings from Ascent 2026 Round 2, the team implementation round held on 6 December 2026. Lynx finished first at 164.05 ms, and five teams go through to the codebase finale.",
+    "Final standings from Ascent 2026 Round 2, the team implementation round held on 6 December 2026. Lynx finished first at 164.05 ms. Individual results and finals selection are available through the certificate portal.",
   path: "/ascent/results",
   image: {
     url: "/ascent/og-results.png",

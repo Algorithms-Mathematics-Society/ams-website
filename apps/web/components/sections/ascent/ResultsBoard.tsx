@@ -33,7 +33,7 @@ export function ResultsBoard() {
                 <ul className={styles.members}>
                   {team.members.map((member) => <li key={member}>{member}</li>)}
                 </ul>
-                {team.qualified ? <p className={styles.badge}>Through to the finale</p> : null}
+                {team.qualified ? <p className={styles.badge}>{ASCENT_RESULTS.badges.topFive}</p> : null}
               </Reveal>
             </li>
           ))}
@@ -56,14 +56,14 @@ export function ResultsBoard() {
                   <span className={styles.spread}>spread {team.spread.toFixed(2)} ms</span>
                 </div>
                 <span className={team.qualified ? styles.rowBadge : styles.rowBadgeMuted}>
-                  {team.qualified ? "Qualified" : "Qualified for individual selection"}
+                  {team.qualified ? ASCENT_RESULTS.badges.topFive : ASCENT_RESULTS.badges.individual}
                 </span>
               </Reveal>
             </li>
           ))}
         </ul>
 
-        <p className={styles.note}>{ASCENT_RESULTS.qualifiedNote}</p>
+        <p className={styles.note}>{ASCENT_RESULTS.qualifiedNote} <a href={ASCENT_RESULTS.resultLink.href}>{ASCENT_RESULTS.resultLink.label}</a></p>
         <p className={styles.credit}>{PLATE_CREDIT}</p>
       </Container>
     </section>
