@@ -60,6 +60,7 @@ export function createHandler({ store, adminKey, allowedOrigins }) {
         return store.removePlayer(name);
       }
       case "startRound": admin(); return store.startRound();
+      case "go": admin(); return store.go();
       case "finishRound": admin(); return store.finishRound(body.force === true);
       case "endTournament": admin(); return store.endTournament();
       default: return bad("unknown_action");

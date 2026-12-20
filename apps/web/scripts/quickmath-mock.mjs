@@ -38,7 +38,7 @@ const actions = {
     if (!tour?.active && round.attempts.some(attempt => attempt.name.toLowerCase() === clean.toLowerCase())) return [409, { error: "name_taken" }];
     const attempt = { id: randomUUID(), deviceId, name: clean, status: "playing", startedAt: Date.now(), score: 0, attempted: 0, timeMs: null, late: false };
     round.attempts.push(attempt);
-    return [200, { attemptId: attempt.id, roundId: round.id, questions: QUESTIONS.map(({ id, text }) => ({ id, text })), durationMs: DURATION, serverNow: Date.now() }];
+    return [200, { attemptId: attempt.id, roundId: round.id, questions: QUESTIONS.map(({ id, text }) => ({ id, text })), durationMs: DURATION, serverNow: Date.now(), goInMs: 0 }];
   },
   submit({ attemptId, deviceId, answers }) {
     const attempt = round.attempts.find(item => item.id === attemptId);

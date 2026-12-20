@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type Dispatch, type FormEvent, type PointerEvent, type MouseEvent, type RefObject } from "react";
 import { cleanTyping, normaliseAnswer, TOTAL_QUESTIONS, type GameEvent, type Phase } from "@/lib/quickmath/game";
-import { QUICK_MATH } from "@/content/quickMath";
+import { QUICK_MATH, QUICK_MATH_TOURNAMENT } from "@/content/quickMath";
 import { RoundClock } from "./RoundClock";
 import { CountdownDots } from "./visuals/CountdownDots";
 import styles from "./Player.module.css";
@@ -19,7 +19,7 @@ export function PlayStage({ phase, inputRef, dispatch }: Props) {
   const playing = phase.name === "playing";
   const total = playing ? phase.attempt.questions.length : TOTAL_QUESTIONS;
   const text = playing ? phase.attempt.questions[phase.index].text
-    : phase.name === "countdown" ? String(phase.count) : QUICK_MATH.play.starting;
+    : phase.name === "countdown" ? String(phase.count) : phase.waiting ? QUICK_MATH_TOURNAMENT.waiting : QUICK_MATH.play.starting;
 
   function move(event: GameEvent) {
     setTyped("");

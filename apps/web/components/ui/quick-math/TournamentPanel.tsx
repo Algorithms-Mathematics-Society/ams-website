@@ -43,8 +43,8 @@ export function TournamentPanel({ phase, name, onName, joinProblem, onJoin, onSt
           <p className={styles.round}>{view.roundName}</p>
           {view.opponent ? <Versus me={COPY.you} other={view.opponent} /> : <p className={styles.title}>{COPY.warmup}</p>}
           <button type="button" className={`${styles.primary} ${styles.start}`} disabled={tapped === key}
-            onClick={() => { setTapped(key); onStart(t.me?.name ?? ""); }}>{QUICK_MATH.name.submit}</button>
-          <p className={styles.note}>{QUICK_MATH.name.stay}</p>
+            onClick={() => { setTapped(key); onStart(t.me?.name ?? ""); }}>{COPY.ready}</button>
+          <p className={styles.note}>{COPY.together}</p>
         </div>
       );
     }

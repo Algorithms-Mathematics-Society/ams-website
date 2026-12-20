@@ -213,3 +213,24 @@ test("each round gets the picture that fits it", () => {
   assert.equal(roundLayout(pairs(20, 12)), "rows");
   assert.deepEqual(chipLayout(45, true), { cols: 4, font: 2.5 });
 });
+
+test("tournament ready flow: ready, waiting, shared countdown, shared clock", () => {
+  const attempt = { attemptId: "a", roundId: "r", questions: [{ id: 1, text: "1 + 1" }], durationMs: 60000 };
+  const lobby = { name: "tournament", roundId: "r", t: null, answersIn: false };
+  const ready = gameReducer(lobby, { type: "ready" });
+  assert.deepEqual(ready, { name: "starting", roundId: "r", tour: true });
+  const waiting = gameReducer(ready, { type: "waiting" });
+  assert.equal(waiting.waiting, true);
+  const three = gameReducer(waiting, { type: "count", count: 3 });
+  assert.deepEqual(three, { name: "countdown", roundId: "r", count: 3, tour: true });
+  const go = gameReducer(gameReducer(three, { type: "starting" }), { type: "started", attempt, now: 5000 });
+  assert.deepEqual([go.name, go.endsAt, go.attempt.tournament], ["playing", 65000, true]);
+  // A late device skips the countdown and joins the running clock.
+  const late = gameReducer(gameReducer(ready, { type: "starting" }), { type: "started", attempt, now: -20000 });
+  assert.deepEqual([late.name, late.endsAt], ["playing", 40000]);
+  assert.equal(gameReducer(waiting, { type: "roundClosed" }).name, "tournament");
+  assert.equal(gameReducer({ name: "name", roundId: "r", problem: null }, { type: "ready" }).name, "name", "free play has no ready step");
+  const board = { id: "t", phase: "round", roundNo: 1, roundName: "Final", nextRoundName: null, joined: [], remaining: 2, playing: 1, done: 0, eligible: 2, goInMs: null, matches: [], upcoming: [], seeds: [], champion: null };
+  assert.equal(tournamentStatus(board), "Final: 1 of 2 ready");
+  assert.equal(tournamentStatus({ ...board, goInMs: -1 }), "Final: 1 playing, 0 finished");
+});

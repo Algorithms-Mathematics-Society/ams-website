@@ -18,14 +18,14 @@ export function QuickMathGame() {
 }
 
 function Game() {
-  const { phase, dispatch, start, join, joinProblem } = useQuickMathGame();
+  const { phase, dispatch, start, ready, join, joinProblem } = useQuickMathGame();
   const answerInput = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
 
-  function begin(playerName = name) {
+  function begin(playerName = name, tournament = false) {
     // Phones only open the keyboard for a focus made inside the tap itself, so
     // the answer field is on screen and focused before the countdown starts.
-    flushSync(() => { void start(playerName); });
+    flushSync(() => { void (tournament ? ready(playerName) : start(playerName)); });
     answerInput.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
@@ -38,7 +38,7 @@ function Game() {
     case "name":
       return <NameForm name={name} onName={setName} problem={phase.problem} onStart={() => begin()} />;
     case "tournament":
-      return <TournamentPanel phase={phase} name={name} onName={setName} joinProblem={joinProblem} onJoin={() => void join(name)} onStart={begin} />;
+      return <TournamentPanel phase={phase} name={name} onName={setName} joinProblem={joinProblem} onJoin={() => void join(name)} onStart={playerName => begin(playerName, true)} />;
     case "result":
       return <ResultPanel score={phase.score} />;
     default:

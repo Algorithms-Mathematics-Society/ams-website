@@ -13,7 +13,7 @@ function setup() {
   const db = createFakeFirestore();
   const clock = { time: 1_800_000_000_000 };
   let seed = 0;
-  const store = createStore({ db, now: () => clock.time, newSeed: () => ++seed });
+  const store = createStore({ db, now: () => clock.time, newSeed: () => ++seed, goLeadMs: 0 });
   const handler = createHandler({ store, adminKey: () => `${KEY}\n`, allowedOrigins: () => [ORIGIN] });
   async function call({ method = "POST", body, query = {}, headers = {}, origin = ORIGIN, size, json = true }) {
     const result = { status: 200, headers: {} };
@@ -261,7 +261,13 @@ test("storage failures become a plain 503", async t => {
 function tsetup() {
   const t = setup();
   const join = (name, n) => t.post({ action: "join", name, deviceId: device(n) });
-  const act = (action, extra = {}) => t.post({ action, ...extra }, { "X-Admin-Key": KEY });
+  const raw = (action, extra = {}) => t.post({ action, ...extra }, { "X-Admin-Key": KEY });
+  // Most tests do not care about the ready step: the go signal follows startRound at once.
+  const act = async (action, extra = {}) => {
+    const reply = await raw(action, extra);
+    if (action === "startRound" && reply.status === 200) await raw("go");
+    return reply;
+  };
   const play = n => t.post({ action: "start", deviceId: device(n) });
   const doc = () => t.db.docs.get("quickmath_meta/tournament").data;
   // results: { n: { score, timeMs } }. Everyone listed starts at once; submits
@@ -284,7 +290,7 @@ function tsetup() {
     t.clock.time = t0 + 90_000;
     return attempts;
   }
-  return { ...t, join, act, play, doc, playRound };
+  return { ...t, join, act, raw, play, doc, playRound };
 }
 const keyOf = n => createHash("sha256").update(device(n)).digest("hex");
 
@@ -296,7 +302,7 @@ test("tournament: full flow with 5 players, byes, a tie and a no-show", async ()
   assert.equal(created.body.ok, true);
   assert.deepEqual(created.body.tournament, {
     id: created.body.tournament.id, phase: "lobby", roundNo: 0, roundName: "Warm-up", nextRoundName: "Warm-up",
-    joined: [], remaining: 0, playing: 0, done: 0, matches: [], upcoming: [], seeds: [], champion: null,
+    joined: [], remaining: 0, playing: 0, done: 0, eligible: 0, goInMs: null, matches: [], upcoming: [], seeds: [], champion: null,
   });
   const names = ["Asha", "Ravi", "Meera", "Kabir", "Zoya"];
   for (const [i, name] of names.entries()) {
@@ -306,8 +312,8 @@ test("tournament: full flow with 5 players, byes, a tie and a no-show", async ()
   assert.deepEqual((await t.join("Another Name", 1)).body, { ok: true, name: "Asha" }, "same device: stored name kept");
   const lobby = (await t.state(1)).body.tournament;
   assert.deepEqual(lobby, {
-    id: lobby.id, phase: "lobby", roundNo: 0, roundName: "Warm-up", nextRoundName: "Warm-up", joinedCount: 5, champion: null,
-    me: { name: "Asha", seed: null, alive: true, bye: false, opponent: null, canPlay: false, played: null, last: null, champion: false },
+    id: lobby.id, phase: "lobby", roundNo: 0, roundName: "Warm-up", nextRoundName: "Warm-up", joinedCount: 5, champion: null, goInMs: null,
+    me: { name: "Asha", seed: null, alive: true, bye: false, opponent: null, canPlay: false, ready: false, played: null, last: null, champion: false },
   });
   assert.equal((await t.state(99)).body.tournament.me, null);
   assert.equal((await t.play(1)).body.error, "closed", "no round to play in the lobby");
@@ -574,4 +580,53 @@ test("tournament: new actions need the admin key", async () => {
     assert.equal((await t.post({ action, name: "Asha" }, { "X-Admin-Key": "wrong" })).status, 401, action);
   }
   assert.equal(t.db.docs.size, 0);
+});
+
+test("tournament: ready, shared start, early submit refused, reload resumes", async () => {
+  const t = tsetup();
+  await t.raw("newTournament");
+  for (const [i, name] of ["Asha", "Ravi", "Meera"].entries()) { t.clock.time += 1; await t.join(name, i + 1); }
+  await t.raw("startRound");
+  const roundId = t.doc().gameRoundId;
+  const first = await t.play(1);
+  assert.deepEqual([first.status, first.body.goInMs], [200, null], "ready, no go signal yet");
+  const me = (await t.state(1)).body.tournament;
+  assert.deepEqual([me.goInMs, me.me.ready, me.me.canPlay], [null, true, true]);
+  const early = await t.submit(first.body.attemptId, 1, t.solution(roundId).slice(0, 5));
+  assert.deepEqual([early.status, early.body.error], [409, "not_started"]);
+  t.clock.time += 3_000;
+  await t.play(2);
+  const waiting = (await t.board()).body.tournament;
+  assert.deepEqual([waiting.playing, waiting.eligible, waiting.goInMs], [2, 3, null], "two of three ready: no go");
+  assert.deepEqual((await t.raw("finishRound")).body, { error: "still_playing", playing: 2 });
+  t.clock.time += 2_000;
+  await t.play(3);
+  const go0 = t.clock.time;
+  const all = (await t.board()).body.tournament;
+  assert.deepEqual([all.playing, all.eligible, all.goInMs], [3, 3, 0], "all ready: the board poll gives the go signal");
+  t.clock.time += 1_000;
+  await t.raw("go");
+  assert.equal((await t.state(2)).body.tournament.goInMs, -1_000, "a second signal does not move the start");
+  const again = await t.play(1);
+  assert.deepEqual([again.status, again.body.attemptId, again.body.goInMs], [200, first.body.attemptId, -1_000], "reload gets the same attempt");
+  t.clock.time = go0 + 30_000;
+  const sent = await t.submit(first.body.attemptId, 1, t.solution(roundId).slice(0, 12));
+  assert.deepEqual([sent.status, sent.body.score, sent.body.timeMs], [200, 12, 30_000], "time counts from the shared start");
+  assert.equal((await t.play(1)).body.error, "device_used", "no way back in after submitting");
+  t.clock.time = go0 + 81_000;
+  const late = await t.submit((await t.play(2)).body.attemptId, 2, t.solution(roundId).slice(0, 20));
+  assert.deepEqual([late.body.score, late.body.late], [0, true], "late is measured from the shared start, not the ready tap");
+});
+
+test("tournament: host can give the go signal before everyone is ready", async () => {
+  const t = tsetup();
+  await t.raw("newTournament");
+  for (const [i, name] of ["Asha", "Ravi"].entries()) { t.clock.time += 1; await t.join(name, i + 1); }
+  assert.equal((await t.raw("go")).body.error, "wrong_phase");
+  await t.raw("startRound");
+  await t.play(1);
+  assert.equal((await t.raw("go")).body.tournament.goInMs, 0);
+  t.clock.time += 20_000;
+  assert.equal((await t.play(2)).body.goInMs, -20_000, "a late player joins the running clock");
+  assert.equal((await t.post({ action: "go" })).status, 401);
 });

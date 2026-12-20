@@ -6,11 +6,15 @@ export interface LastMatch { roundName: string; won: boolean; bye: boolean; mySc
 export interface TournamentMe {
   name: string; seed: number | null; alive: boolean; bye: boolean; opponent: string | null;
   canPlay: boolean; played: PlayedSummary | null; last: LastMatch | null; champion: boolean;
+  /** Tapped Ready for the live round and has not sent answers yet. */
+  ready?: boolean;
 }
 export interface TournamentState {
   id: string; phase: TournamentPhase; roundNo: number; roundName: string; joinedCount: number; me: TournamentMe | null;
   /** Optional additions: used when the server sends them. */
   nextRoundName?: string | null; champion?: string | null;
+  /** Milliseconds until the shared start, negative once running, null before the go signal. */
+  goInMs?: number | null;
 }
 
 export type PlayerView =
@@ -65,10 +69,17 @@ export interface BoardTournament {
   joined: string[]; remaining: number; playing: number; done: number; matches: Match[];
   upcoming: { a: string; b: string | null }[]; seeds: { seed: number; name: string; score: number; timeMs: number | null }[];
   champion: string | null;
+  /** How many are due to play this round, and the shared start as for the player. */
+  eligible?: number; goInMs?: number | null;
 }
+
+/** A live round where players are still tapping Ready: nobody has the go signal yet. */
+export const waitingForGo = (t: BoardTournament) => t.phase === "round" && t.goInMs === null;
+export const readyLine = (t: BoardTournament) => `${t.playing} of ${t.eligible ?? 0} ready`;
 
 export function tournamentStatus(t: BoardTournament): string {
   if (t.phase === "lobby") return `${t.joined.length} joined`;
+  if (waitingForGo(t)) return `${t.roundName}: ${readyLine(t)}`;
   if (t.phase === "round") return `${t.roundName}: ${t.playing} playing, ${t.done} finished`;
   if (t.phase === "between") return `${t.remaining} left`;
   return "Tournament over";
