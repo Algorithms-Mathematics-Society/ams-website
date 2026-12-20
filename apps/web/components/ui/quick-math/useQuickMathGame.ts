@@ -82,6 +82,50 @@ export function useQuickMathGame() {
     } finally { starting.current = false; }
   }, []);
 
+  /**
+   * Tournament start. The tap fetches the questions and marks this device as
+   * ready; the clock starts for everyone at the server's shared go time.
+   */
+  const ready = useCallback(async (rawName: string) => {
+    if (starting.current) return;
+    starting.current = true;
+    try {
+      dispatch({ type: "ready" });
+      let asked = Date.now();
+      const reply = await startAttempt(rawName.trim().replace(/\s+/g, " "), getDeviceId());
+      // The server worked out goInMs somewhere between asking and hearing back.
+      let heard = (asked + Date.now()) / 2;
+      if (!reply.ok) {
+        dispatch(reply.error === "device_used" ? { type: "deviceUsed", status: reply.status, score: reply.score }
+          : reply.error === "closed" || reply.error === "not_eligible" ? { type: "roundClosed" } : { type: "nameProblem", problem: "network" });
+        return;
+      }
+      let goInMs = reply.attempt.goInMs ?? null;
+      if (goInMs === null) dispatch({ type: "waiting" });
+      while (goInMs === null) {
+        await sleep(700);
+        try {
+          asked = Date.now();
+          const t = (await fetchRoundState(getDeviceId())).tournament;
+          heard = (asked + Date.now()) / 2;
+          if (!t || t.phase !== "round" || !t.me?.canPlay) { dispatch({ type: "roundClosed" }); return; }
+          goInMs = t.goInMs ?? null;
+        } catch { /* keep waiting: the next poll may get through */ }
+      }
+      const goAt = heard + goInMs;
+      for (let left = goAt - Date.now(); left > 0; left = goAt - Date.now()) {
+        const count = Math.ceil(left / 1000);
+        if (count <= 3) dispatch({ type: "count", count });
+        await sleep(count <= 3 ? left - (count - 1) * 1000 : left - 3000);
+      }
+      dispatch({ type: "starting" });
+      // A late device joins the running clock: its time ends with everyone else's.
+      dispatch({ type: "started", attempt: reply.attempt, now: goAt });
+    } catch {
+      dispatch({ type: "nameProblem", problem: "network" });
+    } finally { starting.current = false; }
+  }, []);
+
   const join = useCallback(async (rawName: string) => {
     const name = rawName.trim().replace(/\s+/g, " ");
     if (joining.current || !isValidName(name)) return;
@@ -97,5 +141,5 @@ export function useQuickMathGame() {
     finally { joining.current = false; setNudge(value => value + 1); }
   }, []);
 
-  return { phase, dispatch, start, join, joinProblem };
+  return { phase, dispatch, start, ready, join, joinProblem };
 }

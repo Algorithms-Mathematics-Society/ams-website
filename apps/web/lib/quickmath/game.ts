@@ -3,7 +3,11 @@ import type { TournamentState } from "./tournament";
 
 export interface Question { id: number; text: string }
 export interface Answer { id: number; value: string }
-export interface Attempt { attemptId: string; roundId: string; questions: Question[]; durationMs: number; tournament?: boolean }
+export interface Attempt {
+  attemptId: string; roundId: string; questions: Question[]; durationMs: number; tournament?: boolean;
+  /** Tournament only: milliseconds until the shared start, or null while waiting for it. */
+  goInMs?: number | null;
+}
 /** Everything needed to send an attempt again after a failure or a reload. */
 export interface Submission { attemptId: string; roundId: string; deviceId: string; total: number; answers: Answer[] }
 export interface Score { score: number; attempted: number | null; total: number; late?: boolean }
@@ -20,7 +24,7 @@ export type Phase =
   | { name: "closed"; trouble: boolean }
   | { name: "name"; roundId: string | null; problem: NameProblem | null }
   | { name: "countdown"; roundId: string | null; count: number; tour: boolean }
-  | { name: "starting"; roundId: string | null; tour: boolean }
+  | { name: "starting"; roundId: string | null; tour: boolean; waiting?: boolean }
   | { name: "playing"; attempt: Attempt; endsAt: number; index: number; answers: Answer[] }
   | { name: "submitting"; attempt: Attempt | null; answers: Answer[] }
   | { name: "unsent" }
@@ -35,6 +39,9 @@ export type GameEvent =
   | { type: "stateFailed" }
   | { type: "count"; count: number }
   | { type: "starting" }
+  /** Tournament: the player tapped Ready; then the questions are in and the start is awaited. */
+  | { type: "ready" }
+  | { type: "waiting" }
   | { type: "nameProblem"; problem: NameProblem }
   | { type: "started"; attempt: Attempt; now: number }
   | { type: "deviceUsed"; status: string; score: number | null }
@@ -115,8 +122,13 @@ export function gameReducer(phase: Phase, event: GameEvent): Phase {
     }
     case "stateFailed":
       return phase.name === "loading" || phase.name === "closed" ? { ...phase, trouble: true } : phase;
+    case "ready":
+      return phase.name === "tournament" ? { name: "starting", roundId: phase.roundId, tour: true } : phase;
+    case "waiting":
+      return phase.name === "starting" ? { ...phase, waiting: true } : phase;
     case "count":
       if (phase.name === "countdown") return { ...phase, count: event.count };
+      if (phase.name === "starting" && phase.tour) return { name: "countdown", roundId: phase.roundId, count: event.count, tour: true };
       return phase.name === "name" || phase.name === "tournament"
         ? { name: "countdown", roundId: phase.roundId, count: event.count, tour: phase.name === "tournament" } : phase;
     case "starting":

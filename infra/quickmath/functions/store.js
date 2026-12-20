@@ -9,6 +9,8 @@ const BOARD_CAP = 500;
 const ATTEMPT_ID = /^(r[a-z0-9]{10,30})_[a-f0-9-]{36}$/;
 // finishRound waits for anyone who started less than this long ago (60 s + 20 s grace + 5 s).
 export const STILL_PLAYING_MS = 85_000;
+// A tournament round starts for everyone at once, this long after the go signal.
+export const GO_LEAD_MS = 5_000;
 
 // An expected outcome with an HTTP status and a JSON body.
 export class GameError extends Error {
@@ -51,7 +53,7 @@ const outcome = attempt => (attempt?.status === "done" && !attempt.late
   ? { score: attempt.score, timeMs: attempt.submittedAt - attempt.startedAt } : undefined);
 const finite = value => (Number.isFinite(value) ? value : null);
 
-export function createStore({ db, now = () => Date.now(), newSeed = () => randomInt(2 ** 32) }) {
+export function createStore({ db, now = () => Date.now(), newSeed = () => randomInt(2 ** 32), goLeadMs = GO_LEAD_MS }) {
   const meta = db.doc("quickmath_meta/current");
   const tournamentDoc = db.doc("quickmath_meta/tournament");
   const round = roundId => db.doc(`quickmath_rounds/${roundId}`);
@@ -78,6 +80,10 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
     return { ...base, tournament: await tournamentState(activeTournament(t), current, deviceId, base.played) };
   }
 
+  // The shared start of the tournament's live round, or null.
+  const liveGoAt = (t, current) => (t?.phase === "round" && current && current.roundId === t.gameRoundId ? current.goAt ?? null : null);
+  const goInMs = (t, current) => { const goAt = liveGoAt(t, current); return goAt === null ? null : goAt - now(); };
+
   async function tournamentState(t, current, deviceId, played) {
     if (!t) return null;
     const lobby = t.phase === "lobby";
@@ -86,6 +92,8 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
       id: t.id, phase: t.phase, roundNo: t.roundNo, roundName: t.roundName, nextRoundName: nextRoundName(t),
       joinedCount: lobby ? (await registrations(t.id).count().get()).data().count : t.players.length,
       champion: t.championKey ? names.get(t.championKey) ?? null : null, me: null,
+      // Milliseconds until the shared start (negative once running); null before the go signal.
+      goInMs: goInMs(t, current),
     };
     if (!deviceId) return view;
     const key = deviceKey(deviceId);
@@ -118,7 +126,9 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
     view.me = {
       name: player.name, seed: player.seed ?? null, alive: player.alive, bye,
       opponent: match && !bye ? names.get(match.a === key ? match.b : match.a) ?? null : null,
-      canPlay: eligible && sameRound && current.open === true && myPlayed === null,
+      // A device that is ready, or was reloaded mid-round, may come back in.
+      canPlay: eligible && sameRound && current.open === true && (myPlayed === null || myPlayed.status === "playing"),
+      ready: myPlayed?.status === "playing",
       played: myPlayed, last, champion: t.championKey === key,
     };
     return view;
@@ -140,13 +150,20 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
       const attemptId = `${roundId}_${suffix}`;
       const attempts = round(roundId).collection("attempts");
       const deviceLock = round(roundId).collection("devices").doc(deviceIdHash);
-      const started = () => ({ attemptId, roundId, questions, durationMs: DURATION_MS, serverNow: now() });
+      const started = (id = attemptId) => ({
+        attemptId: id, roundId, questions, durationMs: DURATION_MS, serverNow: now(),
+        ...(t ? { goInMs: goInMs(t, current) } : {}),
+      });
 
       const device = await tx.get(deviceLock);
       if (device.exists) {
         // The SDK can retry a commit that had in fact landed: that is our own lock.
         if (device.data().attemptId === attemptId) return started();
         const attempt = (await tx.get(attempts.doc(device.data().attemptId))).data();
+        // Tournament: the same device gets its own attempt back until it has submitted.
+        if (t && t.phase === "round" && t.gameRoundId === roundId && current.open && attempt.status === "playing") {
+          return started(device.data().attemptId);
+        }
         fail(409, "device_used", summary(attempt));
       }
       let player = name;
@@ -181,11 +198,18 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
       if (!attempt) fail(404, "not_found");
       if (attempt.deviceId !== deviceId) fail(403, "wrong_device");
       if (attempt.status === "done") fail(409, "already_submitted", result(attempt));
-      const { answers: expected } = (await tx.get(round(roundId))).data();
-      const submittedAt = Math.max(receivedAt, attempt.startedAt);
-      const late = submittedAt - attempt.startedAt > DURATION_MS + GRACE_MS;
+      const content = (await tx.get(round(roundId))).data();
+      const expected = content.answers;
+      // A tournament round runs on one shared clock that starts at goAt.
+      let startedAt = attempt.startedAt;
+      if (content.tournamentId) {
+        if (content.goAt == null || receivedAt < content.goAt - 1500) fail(409, "not_started");
+        startedAt = content.goAt;
+      }
+      const submittedAt = Math.max(receivedAt, startedAt);
+      const late = submittedAt - startedAt > DURATION_MS + GRACE_MS;
       const { score, attempted, answers } = scoreAnswers(submitted, expected);
-      const update = { submittedAt, late, score: late ? 0 : score, attempted, answers, status: "done" };
+      const update = { startedAt, submittedAt, late, score: late ? 0 : score, attempted, answers, status: "done" };
       tx.update(ref, update);
       return result({ ...attempt, ...update });
     });
@@ -199,8 +223,17 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
     const [current, stored] = (await Promise.all([meta.get(), tournamentDoc.get()])).map(snapshot => snapshot.data());
     const t = activeTournament(stored);
     const base = { open: current?.open ?? false, roundId: current?.roundId ?? null, total: TOTAL, durationMs: DURATION_MS };
-    if (!current) return { ...base, counts: { playing: 0, done: 0 }, players: [], tournament: await tournamentBoard(t, []) };
+    if (!current) return { ...base, counts: { playing: 0, done: 0 }, players: [], tournament: await tournamentBoard(t, [], null) };
     const attempts = await readAttempts(current.roundId);
+    // Everyone is ready: give the go signal. The host's board polls, so this fires within seconds.
+    if (t?.phase === "round" && t.gameRoundId === current.roundId && current.goAt == null) {
+      const ready = new Set(attempts.map(attempt => deviceKey(attempt.deviceId)));
+      const eligible = eligibleKeys(t);
+      if (eligible.length > 0 && eligible.every(key => ready.has(key))) {
+        const signalled = await signalGo().then(() => true, () => false);
+        if (signalled) return board();
+      }
+    }
     let players = sortPlayers(attempts.map(attempt => ({
       name: attempt.name, score: attempt.score, attempted: attempt.attempted,
       timeMs: attempt.submittedAt === null ? null : attempt.submittedAt - attempt.startedAt,
@@ -213,10 +246,10 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
     }
     const done = players.filter(player => player.status === "done").length;
     const tournamentAttempts = !t?.gameRoundId ? [] : t.gameRoundId === current.roundId ? attempts : await readAttempts(t.gameRoundId);
-    return { ...base, counts: { playing: players.length - done, done }, players, tournament: await tournamentBoard(t, tournamentAttempts) };
+    return { ...base, counts: { playing: players.length - done, done }, players, tournament: await tournamentBoard(t, tournamentAttempts, current) };
   }
 
-  async function tournamentBoard(t, attempts) {
+  async function tournamentBoard(t, attempts, current) {
     if (!t) return null;
     const lobby = t.phase === "lobby";
     const players = lobby
@@ -244,6 +277,9 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
       remaining: players.filter(player => player.alive).length,
       playing: attempts.filter(attempt => attempt.status === "playing").length,
       done: attempts.filter(attempt => attempt.status === "done").length,
+      // Before the go signal "playing" means ready. eligible is how many are due to play.
+      eligible: t.phase === "round" ? eligibleKeys(t).length : 0,
+      goInMs: goInMs(t, current),
       matches: (shown?.matches ?? []).map(match => ({
         a: side(match, "a"), b: side(match, "b"),
         winner: match.winner === null ? null : match.winner === match.a ? "a" : "b",
@@ -344,14 +380,31 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
       }
       const content = freshRound();
       const eligible = eligibleKeys({ ...t, ...update });
-      tx.set(round(content.roundId), { ...content, eligible, tournamentId: t.id, tournamentRoundNo: update.roundNo });
-      tx.set(meta, { ...content, open: true, openedAt: now(), closedAt: null });
+      tx.set(round(content.roundId), { ...content, eligible, tournamentId: t.id, tournamentRoundNo: update.roundNo, goAt: null });
+      tx.set(meta, { ...content, open: true, openedAt: now(), closedAt: null, goAt: null });
       update.gameRoundId = content.roundId;
       if (update.roundNo >= 1) update.bracket = t.bracket.map(entry => (entry.roundNo === update.roundNo ? { ...entry, gameRoundId: content.roundId } : entry));
       tx.update(tournamentDoc, update);
       return {};
     }));
   }
+
+  // Sets the shared start once. Safe to call again: the first signal stands.
+  function signalGo() {
+    return db.runTransaction(async tx => {
+      const t = activeTournament((await tx.get(tournamentDoc)).data());
+      if (!t) fail(409, "no_tournament");
+      const current = (await tx.get(meta)).data();
+      if (t.phase !== "round" || !current || current.roundId !== t.gameRoundId) fail(409, "wrong_phase");
+      if (current.goAt == null) {
+        const goAt = now() + goLeadMs;
+        tx.update(meta, { goAt });
+        tx.update(round(current.roundId), { goAt });
+      }
+      return {};
+    });
+  }
+  const go = () => withBoard(signalGo());
 
   function finishRound(force) {
     return withBoard(db.runTransaction(async tx => {
@@ -363,10 +416,10 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
       const attemptOf = new Map(attempts.map(attempt => [deviceKey(attempt.deviceId), attempt]));
       const eligible = eligibleKeys(t);
       const time = now();
-      const playing = eligible.filter(key => {
-        const attempt = attemptOf.get(key);
-        return attempt?.status === "playing" && time - attempt.startedAt < STILL_PLAYING_MS;
-      }).length;
+      const goAt = liveGoAt(t, current);
+      // Ready but not yet started also counts as playing.
+      const playing = eligible.filter(key => attemptOf.get(key)?.status === "playing"
+        && (goAt === null || time - goAt < STILL_PLAYING_MS)).length;
       if (playing > 0 && force !== true) fail(409, "still_playing", { playing });
       const results = Object.fromEntries(eligible.map(key => [key, outcome(attemptOf.get(key))]));
 
@@ -418,5 +471,5 @@ export function createStore({ db, now = () => Date.now(), newSeed = () => random
     }));
   }
 
-  return { state, start, submit, board, newRound, setOpen, newTournament, join, removePlayer, startRound, finishRound, endTournament };
+  return { state, start, submit, board, newRound, setOpen, newTournament, join, removePlayer, startRound, go, finishRound, endTournament };
 }

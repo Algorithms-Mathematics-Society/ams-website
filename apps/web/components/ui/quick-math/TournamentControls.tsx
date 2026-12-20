@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { ActionReply, BoardAction } from "@/lib/quickmath/api";
-import type { BoardTournament } from "@/lib/quickmath/tournament";
+import { waitingForGo, type BoardTournament } from "@/lib/quickmath/tournament";
 import { QUICK_MATH_BOARD } from "@/content/quickMath";
 import styles from "./Board.module.css";
 
@@ -44,7 +44,8 @@ export function TournamentControls({ t, busy, common, onAction }: Props) {
       {error && <p role="alert">{error}</p>}
       <button type="button" disabled={busy} onClick={() => setAsk("new")}>{COPY.newTournament}</button>
       {startable && <button type="button" data-strong disabled={busy} onClick={() => void run("startRound")}>{COPY.startRound(next)}</button>}
-      {live && <button type="button" data-strong disabled={busy} onClick={() => void run("finishRound")}>{COPY.finishRound}</button>}
+      {live && t && waitingForGo(t) && <button type="button" data-strong disabled={busy} onClick={() => void run("go")}>{COPY.startNow}</button>}
+      {live && t && !waitingForGo(t) && <button type="button" data-strong disabled={busy} onClick={() => void run("finishRound")}>{COPY.finishRound}</button>}
       {t && <button type="button" disabled={busy} onClick={() => setAsk("end")}>{COPY.end}</button>}
       {common}
     </div>

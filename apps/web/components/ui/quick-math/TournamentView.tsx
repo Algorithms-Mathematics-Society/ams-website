@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { BoardPlayer } from "@/lib/quickmath/board";
-import { finalLine, realMatches, roundLayout, seedOf, warmupStatuses, type BoardTournament, type Match } from "@/lib/quickmath/tournament";
+import { finalLine, readyLine, realMatches, roundLayout, seedOf, waitingForGo, warmupStatuses, type BoardTournament, type Match } from "@/lib/quickmath/tournament";
 import { QUICK_MATH_BOARD } from "@/content/quickMath";
 import { Bracket } from "./Bracket";
 import { JoinAddress } from "./JoinAddress";
@@ -45,7 +45,7 @@ export function TournamentView({ t, players, total, busy, onRemove }: Props) {
     const finished = names.filter(name => name.status === "done").length;
     return (
       <div className={styles.stack} data-view="warmup">
-        <h2 className={styles.headline}>{t.roundName}</h2>
+        <h2 className={styles.headline}>{t.roundName}{waitingForGo(t) && ` · ${readyLine(t)}`}</h2>
         <div className={styles.warmup}>
           <TickRing states={names.map(name => name.status)} label={COPY.finished(finished, names.length)}>
             <strong>{finished}</strong><span>{COPY.ofFinished(names.length)}</span>
@@ -74,7 +74,7 @@ export function TournamentView({ t, players, total, busy, onRemove }: Props) {
   const shown = layout === "tree" ? t.matches : realMatches(t.matches);
   return (
     <div className={styles.stack} data-view={result ? "result" : "live"} data-layout={layout}>
-      <h2 className={styles.headline}>{t.roundName}</h2>
+      <h2 className={styles.headline}>{t.roundName}{waitingForGo(t) && ` · ${readyLine(t)}`}</h2>
       {layout === "tree" ? <Bracket matches={shown} mode={result ? "result" : "live"} />
         : layout === "rows" ? <Rows matches={shown} result={result} />
         : (

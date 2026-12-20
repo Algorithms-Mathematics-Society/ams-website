@@ -64,7 +64,7 @@ export async function joinTournament(name: string, deviceId: string): Promise<Jo
 
 export class WrongKeyError extends Error {}
 
-export type BoardAction = "newRound" | "open" | "close" | "newTournament" | "removePlayer" | "startRound" | "finishRound" | "endTournament";
+export type BoardAction = "newRound" | "open" | "close" | "newTournament" | "removePlayer" | "startRound" | "go" | "finishRound" | "endTournament";
 export type ActionReply = { ok: true } | { ok: false; error: string; playing: number | null };
 
 /** Expected refusals (409, 404) come back as values; anything else throws. */

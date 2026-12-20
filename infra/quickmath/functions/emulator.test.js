@@ -71,7 +71,16 @@ test("a full knockout tournament with 23 players", async () => {
   const dev = n => `tour-device-${n}`;
   const keyOf = n => createHash("sha256").update(dev(n)).digest("hex");
   const join = (name, n) => post({ action: "join", name, deviceId: dev(n) });
-  const act = (action, extra = {}) => post({ action, ...extra }, { "X-Admin-Key": KEY });
+  const raw = (action, extra = {}) => post({ action, ...extra }, { "X-Admin-Key": KEY });
+  // The go signal follows startRound at once, then the shared start is 5 s later.
+  const act = async (action, extra = {}) => {
+    const reply = await raw(action, extra);
+    if (action === "startRound" && reply.status === 200) {
+      await raw("go");
+      await new Promise(resolve => setTimeout(resolve, 5200));
+    }
+    return reply;
+  };
   const play = n => post({ action: "start", deviceId: dev(n) });
   const tsubmit = (attemptId, n, answers) => post({ action: "submit", attemptId, deviceId: dev(n), answers });
   const me = async n => (await get({ action: "state", deviceId: dev(n) })).body.tournament;
@@ -113,7 +122,7 @@ test("a full knockout tournament with 23 players", async () => {
   assert.equal((await play(999)).body.error, "not_eligible", "never joined");
   const warmStarts = await Promise.all(Array.from({ length: 22 }, (_, n) => play(n)));
   assert.ok(warmStarts.every(r => r.status === 200), JSON.stringify(warmStarts.map(r => r.body.error)));
-  assert.equal((await play(0)).body.error, "device_used");
+  assert.equal((await play(0)).body.attemptId, warmStarts[0].body.attemptId, "a reload gets its own attempt back");
   const live = (await get({ action: "board" }, { "X-Admin-Key": KEY })).body;
   assert.ok(live.players.every(p => p.score === null), "no scores during the warm-up");
   await Promise.all(warmStarts.map((r, n) => tsubmit(r.body.attemptId, n, warmAnswers.slice(0, 40 - n))));
@@ -144,8 +153,12 @@ test("a full knockout tournament with 23 players", async () => {
     const board = (await get({ action: "board" }, { "X-Admin-Key": KEY })).body.tournament;
     assert.ok(board.matches.every(m => m.a.score === null && (m.b === null || m.b.score === null)), "no scores in a live round");
     await checks();
-    await Promise.all(plan.filter(p => p.ageMs).map((p, i) => db.doc(`quickmath_rounds/${t.gameRoundId}/attempts/${starts[plan.indexOf(p)].body.attemptId}`).update({ startedAt: Date.now() - p.ageMs })));
-    await Promise.all(plan.map((p, i) => tsubmit(starts[i].body.attemptId, p.n, answers.slice(0, p.score))));
+    // Everyone shares one start, so time is decided by who sends first: ageMs gives the order.
+    await Promise.all(plan.map((p, i) => (p.ageMs ? null : tsubmit(starts[i].body.attemptId, p.n, answers.slice(0, p.score)))));
+    for (const p of plan.filter(entry => entry.ageMs).sort((a, b) => a.ageMs - b.ageMs)) {
+      await tsubmit(starts[plan.indexOf(p)].body.attemptId, p.n, answers.slice(0, p.score));
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
     const finished = await Promise.all([act("finishRound"), act("finishRound")]);
     assert.deepEqual(finished.map(r => r.status).sort(), [200, 409], "double click");
     assert.equal(finished.find(r => r.status === 409).body.error, "wrong_phase");

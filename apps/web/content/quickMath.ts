@@ -37,7 +37,7 @@ export const QUICK_MATH_BOARD = {
   tournament: {
     modeFree: "Free play", modeTournament: "Tournament",
     newTournament: "New tournament", confirmNew: "Start a new tournament? This clears the lobby.", confirmNewYes: "Yes, new tournament",
-    startRound: (round: string) => `Start ${round}`, finishRound: "Finish round", stillPlaying: (count: number) => `${count} still playing`, finishAnyway: "Finish anyway",
+    startRound: (round: string) => `Start ${round}`, finishRound: "Finish round", startNow: "Start now", stillPlaying: (count: number) => `${count} still playing`, finishAnyway: "Finish anyway",
     end: "End tournament", confirmEnd: "End the tournament and go back to free play?", confirmEndYes: "Yes, end it",
     remove: (name: string) => `Remove ${name}`, confirmRemove: "Remove?", yes: "Yes", no: "No",
     joinLead: "Join at", joined: (count: number) => `${count} joined`, none: "No tournament yet. Use New tournament to open the lobby.",
@@ -72,6 +72,9 @@ export const QUICK_MATH_TOURNAMENT = {
   next: (round: string) => `Next: ${round}`,
   opponent: (name: string) => `You’re playing ${name}`,
   answersIn: "Answers in.",
+  ready: "I’m ready",
+  together: "The round starts for everyone at the same moment, once all players are ready.",
+  waiting: "Ready. Waiting for the others.",
   warmup: "Everyone plays. This sets the seeding.",
   you: "You", vs: "vs",
   bye: "You have a bye. Sit tight.",

@@ -39,7 +39,7 @@ If the emulator fails with `ENOSPC ... file watchers`, prefix it with `CHOKIDAR_
 While a tournament is active (`quickmath_meta/tournament`, `active: true`), free play
 is paused: starts need a registration and eligibility. Host flow, all admin POSTs:
 `newTournament` (players `join` from their phones, `removePlayer` in the lobby),
-`startRound` (warm-up, sets the seeds), `finishRound`, then `startRound` /
+`startRound` (warm-up, sets the seeds), `go` (given automatically once every due player is ready; the host can send it early), `finishRound`, then `startRound` /
 `finishRound` for each knockout round until the Final names the champion.
 `finishRound` refuses with `still_playing` while someone started under 85 s ago;
 send `force: true` to override. `endTournament` returns to free play.
