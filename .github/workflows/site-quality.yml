@@ -24,6 +24,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm --filter web test:monthly
+      - run: pnpm --filter web test:quickmath
       - run: pnpm build
       - name: Validate rendered metadata, identities, links, and sitemap
         run: pnpm --filter web check:seo

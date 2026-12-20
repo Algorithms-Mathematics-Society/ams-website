@@ -1,0 +1,3 @@
+/* The rules deck's visual language, for the two quick maths routes only. */
+.lockup { position: absolute; top: var(--chrome-top, 14px); left: var(--chrome-left, 16px); width: var(--lockup, 92px); height: auto; }
+.texture { position: absolute; top: 0; right: 0; width: var(--texture, 120px); height: auto; pointer-events: none; }
